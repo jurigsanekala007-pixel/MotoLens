@@ -291,7 +291,7 @@ export function MotorcycleCanvas({
   );
 
   return (
-    <div className="flex flex-col h-full bg-[#0F172A] relative overflow-hidden">
+    <div className="flex flex-col h-full bg-[#0F172A] relative overflow-hidden bg-blueprint-subtle-grid">
       {/* Hybrid Model Spec Strip */}
       {activeModel && viewMode !== 'ISOLATION' && (
         <div className="flex flex-wrap items-center gap-1.5 px-3 sm:px-4 py-1.5 bg-[#0F172A]/95 border-b border-[#334155]/70 text-[11px] shrink-0 z-20">

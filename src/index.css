@@ -82,7 +82,15 @@
   }
 }
 
-/* Custom flow dash animations for SVG paths (compositor-friendly) */
+/* Blueprint subtle grid background (motodiag feature) */
+.bg-blueprint-subtle-grid {
+  background-image: 
+    linear-gradient(var(--color-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-border) 1px, transparent 1px);
+  background-size: 50px 50px;
+  background-position: -1px -1px;
+  opacity: 0.15;
+}
 @keyframes flowDash {
   from {
     stroke-dashoffset: 32;
