@@ -88,6 +88,7 @@ export function KnowledgeHubView({
     retrievedAt: string;
     candidates: SourceProvenance[];
     disclaimer: string;
+    cached?: boolean;
   } | null>(null);
 
   const [savedCandidates, setSavedCandidates] = useState<SourceProvenance[]>(() => {
@@ -98,6 +99,9 @@ export function KnowledgeHubView({
       return [];
     }
   });
+
+  const [editingReviewId, setEditingReviewId] = useState<string | null>(null);
+  const [reviewDraft, setReviewDraft] = useState('');
 
   // Feedback form states
   const [selectedRunId, setSelectedRunId] = useState<string>('');
@@ -131,7 +135,22 @@ export function KnowledgeHubView({
     }
   };
 
-  const handleExternalSearch = async () => {
+  const handleSaveReview = (id: string) => {
+    const note = reviewDraft.trim();
+    if (!note) return;
+    const nowIso = new Date().toISOString();
+    persistCandidates(
+      savedCandidates.map((item) =>
+        item.id === id
+          ? { ...item, reviewNote: note, reviewedAt: nowIso }
+          : item
+      )
+    );
+    setEditingReviewId(null);
+    setReviewDraft('');
+  };
+
+  const handleExternalSearch = async (forceRefresh = false) => {
     const q = webQuery.trim();
     if (q.length < 3) {
       setWebError('Masukkan minimal 3 karakter kata kunci pencarian.');
@@ -147,6 +166,7 @@ export function KnowledgeHubView({
           query: q,
           vehicleModel: activeModelName || activeFamily.name,
           familyId: activeFamilyId,
+          refresh: forceRefresh,
         }),
       });
       const contentType = resp.headers.get('content-type') || '';
@@ -162,6 +182,7 @@ export function KnowledgeHubView({
         retrievedAt: data.retrievedAt,
         candidates: Array.isArray(data.candidates) ? data.candidates : [],
         disclaimer: data.disclaimer,
+        cached: Boolean(data.cached),
       });
       if (Array.isArray(data.candidates) && data.candidates.length > 0) {
         const merged = [
@@ -480,8 +501,29 @@ export function KnowledgeHubView({
               {webSummary && (
                 <div className="p-3.5 rounded-md bg-[#0F172A] border border-[#334155] space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#94A3B8]">
-                    <span>Query: {webSummary.query}</span>
-                    <span>Diambil: {new Date(webSummary.retrievedAt).toLocaleString('id-ID')}</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span>Query: {webSummary.query}</span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[10px] border ${
+                          webSummary.cached
+                            ? 'bg-[#38BDF8]/10 border-[#38BDF8]/40 text-[#7DD3FC]'
+                            : 'bg-[#10B981]/10 border-[#10B981]/40 text-[#6EE7B7]'
+                        }`}
+                      >
+                        {webSummary.cached ? 'Dari Cache Server' : 'Pencarian Baru'}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span>Diambil: {new Date(webSummary.retrievedAt).toLocaleString('id-ID')}</span>
+                      <button
+                        type="button"
+                        disabled={webLoading}
+                        onClick={() => void handleExternalSearch(true)}
+                        className="px-2 py-0.5 rounded bg-[#1E293B] border border-[#334155] text-[#CBD5E1] hover:text-[#F8FAFC] hover:border-[#64748B] disabled:opacity-50 cursor-pointer"
+                      >
+                        Refresh
+                      </button>
+                    </div>
                   </div>
                   <p className="text-xs text-[#F8FAFC] whitespace-pre-line leading-relaxed">
                     {webSummary.summary}
@@ -554,18 +596,69 @@ export function KnowledgeHubView({
                           <p className="font-semibold text-[#F8FAFC] truncate">{src.sourceName}</p>
                           <p className="text-[11px] text-[#94A3B8]">{src.summary}</p>
                           <p className="text-[10px] text-[#64748B] font-mono">
-                            {new Date(src.retrievedAt).toLocaleString('id-ID')} · {src.licenseNote}
+                            {new Date(src.retrievedAt).toLocaleString('id-ID')}
+                            {src.licenseNote && <span className="ml-2 text-xs text-[#94A3B8]">| {src.licenseNote}</span>}
                           </p>
+                          {(src.reviewedAt || src.reviewNote) && (
+                            <p className="text-[10px] text-[#64748B] font-mono">
+                              <span className="text-[#38BDF8]">Catatan review:</span>{' '}
+                              {src.reviewedAt ? new Date(src.reviewedAt).toLocaleString('id-ID') : 'Tanggal review belum disimpan'}
+                              {src.reviewNote && <span className="ml-2 text-xs text-[#94A3B8]">{src.reviewNote}</span>}
+                            </p>
+                          )}
+                          {editingReviewId === src.id && (
+                            <div className="pt-1.5 flex flex-col sm:flex-row gap-2">
+                              <input
+                                type="text"
+                                value={reviewDraft}
+                                onChange={(e) => setReviewDraft(e.target.value)}
+                                placeholder="Catatan pemeriksaan (tetap berstatus kandidat)"
+                                className="flex-1 px-2 py-1 text-[11px] bg-[#1E293B] border border-[#334155] rounded text-[#F8FAFC] placeholder:text-[#64748B] focus:outline-none focus:border-[#38BDF8]"
+                              />
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleSaveReview(src.id)}
+                                  className="px-2.5 py-1 text-[11px] font-medium bg-[#38BDF8] text-[#0F172A] rounded cursor-pointer hover:bg-[#7DD3FC]"
+                                >
+                                  Simpan
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingReviewId(null);
+                                    setReviewDraft('');
+                                  }}
+                                  className="px-2 py-1 text-[11px] text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer"
+                                >
+                                  Batal
+                                </button>
+                              </div>
+                            </div>
+                          )}
+
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <a
-                            href={src.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium bg-[#1E293B] border border-[#334155] text-[#38BDF8] hover:border-[#38BDF8] rounded"
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingReviewId(src.id);
+                              setReviewDraft(src.reviewNote ?? '');
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium bg-[#1E293B] border border-[#334155] text-[#CBD5E1] hover:border-[#38BDF8] hover:text-[#F8FAFC] rounded cursor-pointer"
                           >
-                            Buka <ExternalLink className="w-3 h-3" />
-                          </a>
+                            {src.reviewNote ? 'Edit Review' : 'Catatan'}
+                          </button>
+                          {src.url && (
+                            <a
+                              href={src.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium bg-[#1E293B] border border-[#334155] text-[#38BDF8] hover:border-[#38BDF8] rounded"
+                            >
+                              Buka <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
                           <button
                             type="button"
                             aria-label="Hapus kandidat sumber"
@@ -691,7 +784,7 @@ export function KnowledgeHubView({
                     >
                       {runs.map((r) => (
                         <option key={r.id} value={r.id}>
-                          v{r.version} — {r.topComponent} ({r.motorName})
+                          v{r.version} - {r.topComponent} ({r.motorName})
                         </option>
                       ))}
                     </select>

@@ -9,26 +9,26 @@ interface SafetyBannerProps {
 
 const STYLE_MAP = {
   CRITICAL: {
-    wrap: 'bg-[#7F1D1D]/45 border-[#EF4444] text-[#FECACA]',
-    title: 'text-[#FCA5A5]',
+    wrap: 'bg-[var(--color-danger-100)] border-[#EF4444] text-[var(--color-danger-700)]',
+    title: 'text-[var(--color-danger-700)]',
     icon: AlertOctagon,
     iconColor: 'text-[#EF4444]',
   },
   WARNING: {
-    wrap: 'bg-[#78350F]/40 border-[#F59E0B] text-[#FDE68A]',
-    title: 'text-[#FCD34D]',
+    wrap: 'bg-[var(--color-warning-100)] border-[#F59E0B] text-[var(--color-warning-700)]',
+    title: 'text-[var(--color-warning-700)]',
     icon: AlertTriangle,
     iconColor: 'text-[#F59E0B]',
   },
   CAUTION: {
-    wrap: 'bg-[#1E293B]/90 border-[#38BDF8]/60 text-[#E2E8F0]',
-    title: 'text-[#7DD3FC]',
+    wrap: 'bg-[var(--color-surface)] border-[var(--color-primary-600)]/60 text-[var(--color-text)]',
+    title: 'text-[var(--color-primary-600)]',
     icon: Info,
-    iconColor: 'text-[#38BDF8]',
+    iconColor: 'text-[var(--color-primary-600)]',
   },
   NORMAL: {
-    wrap: 'bg-[#064E3B]/25 border-[#10B981]/50 text-[#D1FAE5]',
-    title: 'text-[#6EE7B7]',
+    wrap: 'bg-[var(--color-success-100)] border-[#10B981]/50 text-[var(--color-success-700)]',
+    title: 'text-[var(--color-success-700)]',
     icon: CheckCircle2,
     iconColor: 'text-[#10B981]',
   },
@@ -56,6 +56,7 @@ export function SafetyBanner({ safety, compact = false }: SafetyBannerProps) {
           </div>
           <p className="opacity-90 leading-snug">
             {RIDE_RECOMMENDATION_LABEL[safety.ride_recommendation]}
+            {safety.level === 'NORMAL' && ' · Bukan sertifikasi keselamatan.'}
           </p>
         </div>
       </div>

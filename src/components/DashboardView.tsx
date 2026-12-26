@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MOTORCYCLE_COMPONENTS, MOTOR_PROFILES } from '../data/motorData.ts';
+import { getMotorModelById } from '../data/motorModels.ts';
 import type {
   DiagnosisCandidate,
   MotorCategory,
@@ -22,6 +23,7 @@ import {
 
 interface DashboardViewProps {
   motorCategory: MotorCategory;
+  selectedModelId?: string | null;
   selectedModelName: string;
   vehicleMeta: VehicleMeta;
   odometerKm: number;
@@ -46,6 +48,7 @@ interface MaintenanceItem {
 
 export function DashboardView({
   motorCategory,
+  selectedModelId,
   selectedModelName,
   vehicleMeta,
   odometerKm,
@@ -61,6 +64,7 @@ export function DashboardView({
 }: DashboardViewProps) {
   const [query, setQuery] = useState('');
   const profile = MOTOR_PROFILES.find((p) => p.id === motorCategory)!;
+  const activeModel = getMotorModelById(selectedModelId);
 
   const maintenanceItems: MaintenanceItem[] = [
     {
@@ -173,6 +177,25 @@ export function DashboardView({
                 )}
               </span>
             </div>
+
+            {activeModel && (
+              <div className="p-2.5 rounded-md bg-[#0F172A]/85 border border-[#38BDF8]/30 text-[11px] grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <span className="text-[#94A3B8]">Kode Mesin:</span>{' '}
+                  <span className="font-mono text-[#7DD3FC]">{activeModel.engineCode}</span>
+                </div>
+                <div>
+                  <span className="text-[#94A3B8]">Celah Klep:</span>{' '}
+                  <span className="font-mono text-[#F8FAFC]">{activeModel.valveClearance}</span>
+                </div>
+                <div>
+                  <span className="text-[#94A3B8]">Oli & Busi:</span>{' '}
+                  <span className="font-mono text-[#F8FAFC]">
+                    {activeModel.oilCapacity} · {activeModel.sparkPlugSpec}
+                  </span>
+                </div>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-[#334155]/70 text-xs">
               <div>

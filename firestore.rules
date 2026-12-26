@@ -76,7 +76,7 @@ service cloud.firestore {
         && isValidId(data.ownerId)
         && data.ownerId == request.auth.uid
         && data.motorName is string && data.motorName.size() >= 1 && data.motorName.size() <= 80
-        && data.brand is string && data.brand in ['universal', 'honda', 'yamaha']
+        && data.brand is string && data.brand in ['universal', 'honda', 'yamaha', 'suzuki', 'kawasaki']
         && data.category is string && data.category in ['matic_injeksi', 'bebek_injeksi', 'sport_injeksi', 'karburator']
         && data.odometerKm is number && data.odometerKm >= 0 && data.odometerKm <= 500000
         && data.oilAgeKm is number && data.oilAgeKm >= 0 && data.oilAgeKm <= 50000

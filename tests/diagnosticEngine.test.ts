@@ -126,7 +126,7 @@ test('evaluateMechanicMeasurements flags low fuel pressure and healthy battery',
   assert.equal(comp?.polarity, 'for');
 });
 
-// 6. Visual Asset Resolver (Dual Visual Honesty — Blueprint §9)
+// 6. Visual Asset Resolver (Dual Visual Honesty, Blueprint section 9)
 test('Visual asset resolver labels conceptual images explicitly', () => {
   const res = resolveVisualAsset({
     componentId: 'fuel_injector_assy',
@@ -135,7 +135,7 @@ test('Visual asset resolver labels conceptual images explicitly', () => {
     variantConfirmed: true,
   });
   assert.equal(res.isConceptual, true);
-  assert.match(res.badgeLabel, /Ilustrasi Konseptual/i);
+  assert.match(res.badgeLabel, /ILUSTRASI AI — BUKAN DIAGRAM RESMI/i);
   assert.ok(res.licenseNote.length > 0);
 });
 

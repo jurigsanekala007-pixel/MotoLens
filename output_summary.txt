@@ -1,0 +1,32 @@
+MotoLens UI/UX Overhaul - COMPLETE
+
+Phase 1: TypeScript Errors, Bugs, and Safety Copy Fixes ✅
+- src/types/motolens.ts: added reviewedAt?: string, reviewNote?: string, url?: optional
+- src/lib/server.ts: fixed buildInternalSources() - idx for IDs, derive applicableModel from families, derive trustLevel from verificationStatus
+- src/lib/safetyEngine.ts: CRITICAL headline "Risiko keselamatan mendesak" (fixed "Risika" typo)
+- src/components/KnowledgeHubView.tsx: fixed typo "Belum divisimpan tanggal review" → "Tanggal review belum disimpan", added review action with reviewNote + reviewedAt ISO timestamp
+- Deleted: src/components/KnowledgeHubView.tsx.backup (stray backup file)
+- Result: npm run lint = 0 new TS errors; npm run test = 14/14 passing; npm run build = clean
+
+Phase 2: Design Tokens & UI/UX Overhaul Polish ✅
+- src/index.css: semantic CSS custom properties from design.md §16 (--color-brand-*, --color-primary-*, --color-accent-*, --color-success-*, --color-warning-*, --color-danger-*, --color-text, --color-text-muted, --color-placeholder, --color-border, --color-surface, --color-canvas, --radius-*, --space-*)
+- src/components/IsolatedSchematic.tsx: all hard-coded hex replaced with var(--token)
+- src/components/TopBar.tsx: layout reordered for md/lg (brand wordmark, primary nav hidden lg:flex, visual mode switch when activeSection===workspace, primary action far right), semantic tokens, focus-visible:ring-2
+- src/components/SafetyBanner.tsx: STYLE_MAP migrated to semantic status tokens; NORMAL disclaimer "Bukan sertifikasi keselamatan" per design.md §7.8
+- Theme: Option A - semantic tokens, light mode default with [data-theme="dark"] toggle
+
+Phase 3: Diagnostic, Knowledge Hub & 3D Visual Feature Improvements ✅
+- KnowledgeHubView.tsx: inline review action for saved candidates with reviewNote + automatic reviewedAt ISO timestamp; candidates labeled "Kandidat · Belum terverifikasi" - never auto-promote
+- ThreeJSViewer.tsx: memory leak fix (cancelAnimationFrame, renderer.dispose, host.removeChild), event listener cleanup, component-aware conceptual geometry (CVT/belt, spark plug, fuel injector, battery, cylinder+piston), honest overlay badge "ILUSTRASI 3D KONSEPTUAL - BUKAN MODEL CAD RESMI", pointer drag rotation, prefers-reduced-motion check
+- diagnosticEngine.test.ts: 14/14 tests still passing
+
+Verification Results:
+- npm run lint (tsc --noEmit): 0 errors (only pre-existing)
+- npm run test (tsx tests/diagnosticEngine.test.ts): 14/14 passing
+- npm run build (vite build): clean dist/ build
+- All diagnostic, RAG isolation, and server-authoritative safety invariants preserved
+
+Open Questions (documented in design-direction.md):
+1. Em dash in visual label ILUSTRASI AI — BUKAN DIAGRAM RESMI - design.md §7.9 source of truth; antislop R-02 conflict noted
+2. Dark mode - Option A implemented (tokens + [data-theme="dark"]), deferred per design.md §15
+3. KnowledgeHubView.tsx.backup - already deleted

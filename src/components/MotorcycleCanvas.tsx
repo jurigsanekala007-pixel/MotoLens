@@ -6,9 +6,12 @@ import {
   getComponentById,
 } from '../data/motorData.ts';
 import {
+  getMotorModelById,
+  isComponentActiveForModel,
+} from '../data/motorModels.ts';
+import {
   EXPLODED_PART_CARDS,
   getStageVisual,
-  getPartImage,
 } from '../data/visualAssets.ts';
 import {
   FlowLayer,
@@ -18,19 +21,16 @@ import {
   VisualMode,
 } from '../types/motolens.ts';
 import { IsolatedSchematic } from './IsolatedSchematic.tsx';
+import { ComponentDetailPopover } from './canvas/ComponentDetailPopover.tsx';
+import { CanvasFlowOverlay } from './canvas/CanvasFlowOverlay.tsx';
 import {
   Pause,
   Play,
   RotateCcw,
   ZoomIn,
   ZoomOut,
-  X,
-  MessageSquare,
-  Layers,
   Minimize2,
   Maximize2,
-  Wrench,
-  ShieldAlert,
 } from 'lucide-react';
 
 interface CameraState {
@@ -42,6 +42,7 @@ interface CameraState {
 interface MotorcycleCanvasProps {
   motorCategory: MotorCategory;
   familyId?: VehicleFamilyId;
+  selectedModelId?: string | null;
   variantConfirmed?: boolean;
   viewMode: VisualMode;
   onChangeViewMode: (mode: VisualMode) => void;
@@ -71,13 +72,6 @@ const STATUS_COLOR: Record<HealthStatus, string> = {
   NEUTRAL: '#38BDF8',
 };
 
-const STATUS_LABEL: Record<HealthStatus, string> = {
-  CRITICAL: '✖ Kemungkinan Rusak',
-  WARNING: '▲ Perlu Cek',
-  HEALTHY: '● Normal',
-  NEUTRAL: '○ Komponen',
-};
-
 const STATUS_GLYPH: Record<HealthStatus, string> = {
   CRITICAL: '!',
   WARNING: '?',
@@ -85,11 +79,17 @@ const STATUS_GLYPH: Record<HealthStatus, string> = {
   NEUTRAL: '·',
 };
 
-type CardTab = 'ringkasan' | 'gejala' | 'servis';
+const STATUS_LABEL: Record<HealthStatus, string> = {
+  CRITICAL: '✖ Kemungkinan Rusak',
+  WARNING: '▲ Perlu Cek',
+  HEALTHY: '● Normal',
+  NEUTRAL: '○ Komponen',
+};
 
 export function MotorcycleCanvas({
   motorCategory,
   familyId,
+  selectedModelId,
   variantConfirmed,
   viewMode,
   onChangeViewMode,
@@ -119,8 +119,9 @@ export function MotorcycleCanvas({
   const [strokeStep, setStrokeStep] = useState(0);
   const [explodedStep, setExplodedStep] = useState(4);
   const [showHotspotCard, setShowHotspotCard] = useState(false);
-  const [cardTab, setCardTab] = useState<CardTab>('ringkasan');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [focusedComponentId, setFocusedComponentId] = useState<string | null>(null);
+  const [showComponentFlows, setShowComponentFlows] = useState(false);
   const [statusFilter, setStatusFilter] = useState<HealthStatus | 'ALL'>('ALL');
   const [imgError, setImgError] = useState(false);
 
@@ -169,8 +170,15 @@ export function MotorcycleCanvas({
     }
   }, [selectedComponentId, viewMode]);
 
+  const activeModel = getMotorModelById(selectedModelId);
   const visibleComponents = MOTORCYCLE_COMPONENTS.filter((c) =>
-    c.applicableTo.includes(motorCategory)
+    isComponentActiveForModel(
+      c.id,
+      c.applicableTo,
+      motorCategory,
+      c.optionalOnModels,
+      activeModel
+    )
   );
   const selectedComp = getComponentById(selectedComponentId);
   const explodeRatio = viewMode === 'EXPLODED' ? explodedStep / 4 : 0;
@@ -210,7 +218,6 @@ export function MotorcycleCanvas({
     if (matches.length > 0) {
       const currentIdx = matches.findIndex((c) => c.id === selectedComponentId);
       const next = matches[(currentIdx + 1) % matches.length];
-      setCardTab('ringkasan');
       focusPin(next.id);
     }
   };
@@ -285,6 +292,24 @@ export function MotorcycleCanvas({
 
   return (
     <div className="flex flex-col h-full bg-[#0F172A] relative overflow-hidden">
+      {/* Hybrid Model Spec Strip */}
+      {activeModel && viewMode !== 'ISOLATION' && (
+        <div className="flex flex-wrap items-center gap-1.5 px-3 sm:px-4 py-1.5 bg-[#0F172A]/95 border-b border-[#334155]/70 text-[11px] shrink-0 z-20">
+          <span className="font-semibold text-[#7DD3FC]">{activeModel.name}</span>
+          <span className="text-[#64748B]">·</span>
+          <span className="font-mono text-[#94A3B8]">{activeModel.engineCode}</span>
+          <div className="flex flex-wrap gap-1 ml-auto">
+            {activeModel.features.slice(0, 4).map((feat) => (
+              <span
+                key={feat}
+                className="px-1.5 py-0.5 rounded bg-[#1E293B] border border-[#334155] text-[10px] text-[#CBD5E1]"
+              >
+                {feat}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
       {/* Canvas Top Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-[#0F172A]/95 border-b border-[#334155]/80 shrink-0 z-20">
         <div className="flex items-center gap-2">
@@ -395,7 +420,7 @@ export function MotorcycleCanvas({
         >
           {/* Top-Left Status Filter Strip & AI Focus Banner */}
           <div className="absolute top-3 left-3 z-20 flex flex-col gap-2 max-w-[calc(100%-64px)]">
-            <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 px-2.5 py-1.5 bg-[#0F172A]/88 border border-[#334155] rounded-md text-[11px] font-mono backdrop-blur-sm">
+            <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 px-2.5 py-1.5 bg-[#0F172A]/88 border border-[#334155] rounded-md text-[11px] font-mono">
               <button
                 type="button"
                 onClick={() => handleCycleStatus('CRITICAL')}
@@ -438,13 +463,13 @@ export function MotorcycleCanvas({
 
             <span
               title="Visualisasi ini adalah ilustrasi konseptual generatif untuk edukasi, bukan diagram resmi manual servis untuk varian motor tertentu."
-              className="inline-flex w-fit px-2 py-0.5 bg-[#0F172A]/82 border border-[#334155]/90 rounded text-[10px] font-mono text-[#94A3B8] backdrop-blur-sm"
+              className="inline-flex w-fit px-2 py-0.5 bg-[#0F172A]/82 border border-[#334155]/90 rounded text-[10px] font-mono text-[#94A3B8]"
             >
-              Ilustrasi Konseptual · bukan diagram resmi varian
+              ILUSTRASI AI — BUKAN DIAGRAM RESMI
             </span>
 
             {focusReason && (
-              <div className="max-w-xs sm:max-w-sm px-3 py-1.5 bg-[#0F172A]/92 border border-[#38BDF8]/70 rounded-md text-xs text-[#F8FAFC] shadow-lg backdrop-blur-sm">
+              <div className="max-w-xs sm:max-w-sm px-3 py-1.5 bg-[#0F172A]/92 border border-[#38BDF8]/70 rounded-md text-xs text-[#F8FAFC]">
                 <span className="text-[#38BDF8] font-medium">Fokus Kamera:</span>{' '}
                 {focusReason}
               </div>
@@ -452,7 +477,7 @@ export function MotorcycleCanvas({
           </div>
 
           {/* Camera Zoom Controls */}
-          <div className="absolute top-3 right-3 z-20 flex flex-col gap-1 bg-[#0F172A]/88 border border-[#334155] rounded-md p-1 backdrop-blur-sm">
+          <div className="absolute top-3 right-3 z-20 flex flex-col gap-1 bg-[#0F172A]/88 border border-[#334155] rounded-md p-1">
             <button
               type="button"
               onClick={() => handleZoom(0.3)}
@@ -1007,13 +1032,28 @@ export function MotorcycleCanvas({
                     key={`pin-${comp.id}`}
                     transform={`translate(${pt.x}, ${pt.y})`}
                     opacity={getPinOpacity(comp.id)}
-                    onMouseEnter={() => setHoveredId(comp.id)}
-                    onMouseLeave={() => setHoveredId((prev) => (prev === comp.id ? null : prev))}
+                    role="button"
+                    aria-label={`${comp.shortName} ${STATUS_LABEL[status]}, klik untuk detail`}
+                    onMouseEnter={() => {
+                      setHoveredId(comp.id);
+                      setFocusedComponentId(comp.id);
+                    }}
+                    onMouseLeave={() => {
+                      setHoveredId((prev) => (prev === comp.id ? null : prev));
+                      if (focusedComponentId === comp.id) setFocusedComponentId(null);
+                    }}
+                    onFocus={() => {
+                      setFocusedComponentId(comp.id);
+                    }}
+                    onBlur={() => {
+                      setFocusedComponentId(null);
+                    }}
                     onClick={(e) => {
                       e.stopPropagation();
                       focusPin(comp.id);
                     }}
                     className="cursor-pointer"
+                    tabIndex={0}
                   >
                     {(status === 'CRITICAL' || isSelected) && (
                       <circle
@@ -1023,6 +1063,15 @@ export function MotorcycleCanvas({
                         strokeWidth="1.6"
                         opacity="0.65"
                         className={status === 'CRITICAL' ? 'anim-fault-glow' : undefined}
+                      />
+                    )}
+                    {focusedComponentId === comp.id && (
+                      <circle
+                        r="20"
+                        fill="none"
+                        stroke="#38BDF8"
+                        strokeWidth="2"
+                        opacity="0.8"
                       />
                     )}
                     <circle
@@ -1074,139 +1123,33 @@ export function MotorcycleCanvas({
                   </g>
                 );
               })}
+
+              <CanvasFlowOverlay
+                activeFlows={activeFlows}
+                visibleComponentIds={new Set(visibleComponents.map((c) => c.id))}
+                componentStatuses={componentStatuses}
+                faultSimulation={faultSimulation}
+                isPlaying={isPlaying}
+              />
             </g>
           </svg>
 
-          {/* Enhanced Tabbed Hotspot Inspector Card with Real Part Thumbnail */}
+          {/* Enhanced Tabbed Hotspot Inspector Card */}
           {showHotspotCard && selectedComp && (
-            <div className="absolute bottom-3 left-3 z-20 w-[calc(100%-24px)] sm:w-[400px] bg-[#1E293B]/97 border border-[#334155] rounded-lg p-3.5 shadow-2xl backdrop-blur-sm">
-              <div className="flex items-start gap-3">
-                <img
-                  src={getPartImage(selectedComp.id, motorCategory)}
-                  alt={selectedComp.name}
-                  referrerPolicy="no-referrer"
-                  className="w-16 h-14 object-cover rounded border border-[#334155] bg-[#0F172A] shrink-0"
-                />
-                <div className="flex-1 min-w-0">
-                  <p
-                    className="text-[11px] font-mono"
-                    style={{
-                      color: STATUS_COLOR[componentStatuses[selectedComp.id] ?? 'NEUTRAL'],
-                    }}
-                  >
-                    {STATUS_LABEL[componentStatuses[selectedComp.id] ?? 'NEUTRAL']} ·{' '}
-                    {selectedComp.systemLabel}
-                  </p>
-                  <h3 className="font-display text-sm font-bold text-[#F8FAFC] mt-0.5 truncate">
-                    {selectedComp.name}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowHotspotCard(false)}
-                  aria-label="Tutup kartu komponen"
-                  className="p-1 text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer shrink-0"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="flex items-center gap-4 border-b border-[#334155] mt-2.5 text-[11px] font-medium">
-                {(
-                  [
-                    { id: 'ringkasan', label: 'Ringkasan' },
-                    { id: 'gejala', label: 'Gejala Rusak' },
-                    { id: 'servis', label: 'Cek & Alat' },
-                  ] as { id: CardTab; label: string }[]
-                ).map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setCardTab(t.id)}
-                    className={`relative pb-1.5 cursor-pointer transition-colors ${
-                      cardTab === t.id
-                        ? 'text-[#38BDF8]'
-                        : 'text-[#94A3B8] hover:text-[#F8FAFC]'
-                    }`}
-                  >
-                    {t.label}
-                    {cardTab === t.id && (
-                      <span className="absolute left-0 right-0 bottom-0 h-0.5 bg-[#38BDF8]" />
-                    )}
-                  </button>
-                ))}
-              </div>
-
-              <div className="mt-2.5 text-xs text-[#CBD5E1] leading-relaxed max-h-24 overflow-y-auto">
-                {cardTab === 'ringkasan' && (
-                  <div className="space-y-1.5">
-                    <p>{selectedComp.functionText}</p>
-                    <p className="text-[11px] font-mono text-[#94A3B8]">
-                      Estimasi: <span className="text-[#F8FAFC]">{selectedComp.estimatedCostIdr}</span>
-                    </p>
-                  </div>
-                )}
-                {cardTab === 'gejala' && (
-                  <ul className="space-y-1">
-                    {selectedComp.symptoms.map((sym) => (
-                      <li key={sym} className="flex items-start gap-1.5">
-                        <span className="text-[#F59E0B]">·</span>
-                        <span>{sym}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {cardTab === 'servis' && (
-                  <div className="space-y-1.5">
-                    <p>
-                      <span className="text-[#94A3B8]">Standar:</span>{' '}
-                      <span className="font-mono text-[#38BDF8]">{selectedComp.serviceLimit}</span>
-                    </p>
-                    <p>
-                      <span className="text-[#94A3B8]">Torsi:</span>{' '}
-                      <span className="font-mono text-[#F8FAFC]">{selectedComp.torqueSpec}</span>
-                    </p>
-                    <p className="inline-flex items-start gap-1.5 text-[11px]">
-                      <Wrench className="w-3 h-3 text-[#94A3B8] shrink-0 mt-0.5" />
-                      <span>{selectedComp.tools.join(' · ')}</span>
-                    </p>
-                    <p className="inline-flex items-start gap-1.5 text-[11px] text-[#FDE68A]">
-                      <ShieldAlert className="w-3 h-3 text-[#F59E0B] shrink-0 mt-0.5" />
-                      <span>{selectedComp.safetyNote}</span>
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2 mt-3">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onAskAiAboutComponent(
-                      selectedComp.id,
-                      `Jelaskan penyebab umum kerusakan ${selectedComp.name}, cara mengeceknya, dan estimasi biayanya.`
-                    )
-                  }
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#38BDF8] text-[#0F172A] hover:bg-[#7DD3FC] rounded cursor-pointer"
-                >
-                  <MessageSquare className="w-3.5 h-3.5" />
-                  Tanya AI Mekanik
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChangeViewMode('ISOLATION')}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#0F172A] border border-[#334155] text-[#F8FAFC] hover:border-[#38BDF8] rounded cursor-pointer"
-                >
-                  <Layers className="w-3.5 h-3.5" />
-                  Detail Part
-                </button>
-              </div>
-            </div>
+            <ComponentDetailPopover
+              key={selectedComp.id}
+              component={selectedComp}
+              motorCategory={motorCategory}
+              status={componentStatuses[selectedComp.id] ?? 'NEUTRAL'}
+              onClose={() => setShowHotspotCard(false)}
+              onAskAi={onAskAiAboutComponent}
+              onOpenIsolation={() => onChangeViewMode('ISOLATION')}
+            />
           )}
 
           {/* Flow Legend Toggles (bottom right) */}
           {viewMode !== 'EXPLODED' && (
-            <div className="hidden lg:flex items-center gap-1.5 absolute bottom-3 right-3 z-20 px-2.5 py-1.5 bg-[#0F172A]/88 border border-[#334155] rounded-md backdrop-blur-sm">
+            <div className="hidden lg:flex items-center gap-1.5 absolute bottom-3 right-3 z-20 px-2.5 py-1.5 bg-[#0F172A]/88 border border-[#334155] rounded-md">
               {FLOW_LEGEND.map((flow) => {
                 const on = activeFlows[flow.id];
                 return (

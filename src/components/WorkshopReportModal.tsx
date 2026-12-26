@@ -69,7 +69,7 @@ export function WorkshopReportModal({
       '=== LAPORAN DIAGNOSA MOTOLENS AI ===',
       `Tanggal       : ${dateStr}`,
       `Mode          : ${audienceMode === 'mechanic' ? 'Mekanik' : 'Pemilik Motor'}`,
-      `Status Aman   : ${safetyAssessment.level} — ${safetyAssessment.headline}`,
+      `Status Aman   : ${safetyAssessment.level}. ${safetyAssessment.headline}`,
       `Rekomendasi   : ${RIDE_RECOMMENDATION_LABEL[safetyAssessment.ride_recommendation]}`,
       `Profil Motor  : ${motorModel}`,
       `Odometer      : ${odometerKm.toLocaleString('id-ID')} km`,
@@ -105,7 +105,7 @@ export function WorkshopReportModal({
     lines.push(
       '',
       'CATATAN VERIFIKASI:',
-      'Seluruh angka torsi, celah, tekanan, dan tegangan adalah acuan umum bengkel — wajib dikonfirmasi dengan buku manual servis sesuai tahun dan varian motor.'
+      'Seluruh angka torsi, celah, tekanan, dan tegangan adalah acuan umum bengkel. Wajib dikonfirmasi dengan buku manual servis sesuai tahun dan varian motor.'
     );
     return lines.join('\n');
   };
@@ -191,7 +191,7 @@ export function WorkshopReportModal({
             <p className="text-[#94A3B8]">
               Kode MIL / OBD2:{' '}
               <span className="font-mono text-[#F59E0B]">
-                {milCode ? `${milCode}${milTitle ? ` — ${milTitle}` : ''}` : 'Tidak ada'}
+                {milCode ? `${milCode}${milTitle ? `. ${milTitle}` : ''}` : 'Tidak ada'}
               </span>
             </p>
           </div>
@@ -272,7 +272,7 @@ export function WorkshopReportModal({
           <p className="text-[11px] text-[#94A3B8] inline-flex items-start gap-1.5 pt-2 border-t border-[#334155]">
             <Info className="w-3.5 h-3.5 text-[#38BDF8] shrink-0 mt-0.5" />
             <span>
-              Semua nilai torsi, celah, tekanan, dan tegangan adalah acuan umum — wajib dikonfirmasi dengan buku manual servis sesuai tahun dan varian motor.
+              Semua nilai torsi, celah, tekanan, dan tegangan adalah acuan umum. Wajib dikonfirmasi dengan buku manual servis sesuai tahun dan varian motor.
             </span>
           </p>
         </div>

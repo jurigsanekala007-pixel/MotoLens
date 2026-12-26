@@ -37,7 +37,7 @@ export interface CloudDiagnosticSession {
   dateLabel: string;
 }
 
-const VALID_BRANDS: MotorBrand[] = ['universal', 'honda', 'yamaha'];
+const VALID_BRANDS: MotorBrand[] = ['universal', 'honda', 'yamaha', 'suzuki', 'kawasaki'];
 const VALID_CATEGORIES: MotorCategory[] = [
   'matic_injeksi',
   'bebek_injeksi',

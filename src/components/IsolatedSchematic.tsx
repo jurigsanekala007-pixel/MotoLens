@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { HealthStatus, MotorCategory, MotorcycleComponent, VehicleFamilyId } from '../types/motolens.ts';
 import { resolveVisualAsset } from '../data/visualAssetResolver.ts';
-import { MessageSquare, ArrowLeft, ShieldAlert, Wrench, Info } from 'lucide-react';
+import { MessageSquare, ArrowLeft, ShieldAlert, Wrench, Info, Columns2 } from 'lucide-react';
 
 interface IsolatedSchematicProps {
   component: MotorcycleComponent;
@@ -15,10 +15,10 @@ interface IsolatedSchematicProps {
 }
 
 const STATUS_META: Record<HealthStatus, { label: string; color: string; symbol: string }> = {
-  CRITICAL: { label: 'Kemungkinan Rusak', color: '#EF4444', symbol: '✖' },
-  WARNING: { label: 'Perlu Cek / Servis', color: '#F59E0B', symbol: '▲' },
-  HEALTHY: { label: 'Kondisi Normal', color: '#10B981', symbol: '●' },
-  NEUTRAL: { label: 'Belum Didiagnosa', color: '#38BDF8', symbol: '○' },
+  CRITICAL: { label: 'Kemungkinan Rusak', color: 'var(--color-danger-700)', symbol: '✖' },
+  WARNING: { label: 'Perlu Cek / Servis', color: 'var(--color-warning-700)', symbol: '▲' },
+  HEALTHY: { label: 'Kondisi Normal', color: 'var(--color-success-700)', symbol: '●' },
+  NEUTRAL: { label: 'Belum Didiagnosa', color: 'var(--color-text-muted)', symbol: '○' },
 };
 
 export function IsolatedSchematic({
@@ -40,56 +40,113 @@ export function IsolatedSchematic({
   });
   const imgSrc = asset.src;
   const [imgFailed, setImgFailed] = useState(false);
+  const [compareMode, setCompareMode] = useState(false);
 
   return (
-    <div className="h-full overflow-y-auto p-4 sm:p-6 bg-[#0F172A]">
+    <div className="h-full overflow-y-auto p-4 sm:p-6 bg-[var(--color-canvas)]">
       <div className="max-w-3xl mx-auto space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={onExitIsolation}
-            className="inline-flex items-center gap-2 text-sm text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer transition-colors"
+            className="inline-flex items-center gap-2 min-h-[40px] text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text)] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-600)] rounded"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Kembali ke tampilan motor</span>
           </button>
 
-          <span
-            className="text-xs font-medium font-mono"
-            style={{ color: meta.color }}
-          >
-            {meta.symbol} {meta.label}
-          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-pressed={compareMode}
+              onClick={() => setCompareMode((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded text-xs font-medium border cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-600)] ${
+                compareMode
+                  ? 'bg-[var(--color-primary-100)] border-[var(--color-primary-600)] text-[var(--color-primary-600)]'
+                  : 'bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
+              }`}
+            >
+              <Columns2 className="w-3.5 h-3.5" />
+              <span>{compareMode ? 'Tutup Perbandingan' : 'Bandingkan Normal vs Rusak'}</span>
+            </button>
+
+            <span
+              className="text-xs font-medium font-mono"
+              style={{ color: meta.color }}
+            >
+              {meta.symbol} {meta.label}
+            </span>
+          </div>
         </div>
 
-        <div className="border border-[#334155] rounded-lg bg-[#1E293B]/60 p-4 sm:p-5 space-y-4">
+        <div className="border border-[var(--color-border)] rounded-lg bg-[var(--color-surface)]/60 p-4 sm:p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
             <div>
-              <p className="text-xs text-[#94A3B8]">{component.systemLabel}</p>
-              <h2 className="font-display text-xl font-bold text-[#F8FAFC]">
+              <p className="text-xs text-[var(--color-text-muted)]">{component.systemLabel}</p>
+              <h2 className="font-display text-xl font-bold text-[var(--color-text)]">
                 {component.name}
               </h2>
             </div>
-            <p className="text-xs font-mono text-[#94A3B8]">
-              Estimasi: <span className="text-[#F8FAFC]">{component.estimatedCostIdr}</span>
+            <p className="text-xs font-mono text-[var(--color-text-muted)]">
+              Estimasi: <span className="text-[var(--color-text)]">{component.estimatedCostIdr}</span>
             </p>
           </div>
 
-          {/* Photorealistic Part Cutaway Showcase */}
-          <div className="relative rounded-lg overflow-hidden bg-[#0F172A] border border-[#334155]">
+          {/* Photorealistic Part Cutaway Showcase (or Split Normal vs Fault) */}
+          {compareMode ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="rounded-lg overflow-hidden bg-[var(--color-surface)] border border-[var(--color-border)] p-3 space-y-2">
+                <div className="flex items-center justify-between text-xs font-mono text-[var(--color-text)]">
+                  <span>● KONDISI NORMAL</span>
+                  <span>Acuan Optimal</span>
+                </div>
+                {!imgFailed && (
+                  <img
+                    src={imgSrc}
+                    alt={`${component.name} kondisi normal`}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-44 object-contain bg-[var(--color-surface)] rounded"
+                  />
+                )}
+                <p className="text-xs text-[#CBD5E1] leading-relaxed">{component.functionText}</p>
+                <p className="text-[11px] font-mono text-[var(--color-text)]">Batas: {component.serviceLimit}</p>
+              </div>
+              <div className="rounded-lg overflow-hidden bg-[var(--color-surface)] border border-[var(--color-danger-700)]/50 p-3 space-y-2">
+                <div className="flex items-center justify-between text-xs font-mono text-[var(--color-danger-700)]">
+                  <span>▲ INDIKASI BERMASALAH</span>
+                  <span>Perlu Cek Fisik</span>
+                </div>
+                {!imgFailed && (
+                  <img
+                    src={imgSrc}
+                    alt={`${component.name} indikasi bermasalah`}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-44 object-contain bg-[var(--color-surface)] rounded"
+                    style={{ filter: 'contrast(1.12) saturate(0.75) sepia(0.25)' }}
+                  />
+                )}
+                <ul className="text-xs text-[var(--color-danger-700)] space-y-1">
+                  {component.symptoms.slice(0, 3).map((sym) => (
+                    <li key={sym}>· {sym}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ) : (
+            <div className="relative rounded-lg overflow-hidden bg-[var(--color-surface)] border border-[var(--color-border)]">
             {!imgFailed ? (
               <img
                 src={imgSrc}
                 alt={`Ilustrasi teknis potongan melintang ${component.name}`}
                 referrerPolicy="no-referrer"
                 onError={() => setImgFailed(true)}
-                className="w-full h-64 sm:h-80 object-contain bg-[#0F172A] block"
+                className="w-full h-64 sm:h-80 object-contain bg-[var(--color-surface)] block"
                 style={{
                   filter: faultMode ? 'contrast(1.06) saturate(0.92)' : 'contrast(1.03)',
                 }}
               />
             ) : (
-              <div className="w-full h-64 sm:h-80 flex flex-col items-center justify-center bg-gradient-to-br from-[#0F172A] to-[#1E293B] text-[#94A3B8] text-sm">
+              <div className="w-full h-64 sm:h-80 flex flex-col items-center justify-center bg-[var(--color-surface)] text-[#94A3B8] text-sm">
                 <Wrench className="w-8 h-8 mb-2 text-[#38BDF8]" />
                 <span>{component.name}</span>
               </div>
@@ -97,10 +154,10 @@ export function IsolatedSchematic({
 
             {/* Conceptual Illustration Label (Dual Visual Standard & Resolver Tier) */}
             <div className="absolute top-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
-              <span className="px-2 py-0.5 rounded bg-[#0F172A]/85 border border-[#334155] text-[10px] font-mono text-[#CBD5E1]">
+              <span className="px-2 py-0.5 rounded bg-[var(--color-surface)]/85 border border-[#334155] text-[10px] font-mono text-[#CBD5E1]">
                 {asset.badgeLabel}
               </span>
-              <span className="px-2 py-0.5 rounded bg-[#0F172A]/85 border border-[#334155] text-[10px] font-mono text-[#94A3B8]">
+              <span className="px-2 py-0.5 rounded bg-[var(--color-surface)]/85 border border-[#334155] text-[10px] font-mono text-[#94A3B8]">
                 {asset.matchLabel}
               </span>
             </div>
@@ -118,6 +175,7 @@ export function IsolatedSchematic({
               </span>
             </div>
           </div>
+          )}
           <p className="text-[11px] font-mono text-[#94A3B8]">
             Resolusi aset: {asset.sourceNote} ({asset.licenseNote})
           </p>

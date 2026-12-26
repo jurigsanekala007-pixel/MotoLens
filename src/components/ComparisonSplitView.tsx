@@ -158,7 +158,7 @@ export function ComparisonSplitView() {
         )}
       </svg>
 
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0F172A]/95 via-[#0F172A]/60 to-transparent px-3 py-2 flex items-center justify-between text-[11px] font-mono">
+      <div className="absolute inset-x-0 bottom-0 bg-[#0F172A] px-3 py-2 flex items-center justify-between text-[11px] font-mono">
         <span className={fault ? 'text-[#FCA5A5]' : 'text-[#6EE7B7]'}>
           {fault ? active.faultLabel : active.normalLabel}
         </span>

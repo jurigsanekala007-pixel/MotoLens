@@ -11,13 +11,18 @@ import {
 } from './src/lib/safetyEngine.ts';
 import { retrieveKnowledgeChunks } from './src/data/knowledgeBase.ts';
 import { getVehicleFamilyById } from './src/data/vehicleFamilies.ts';
+import { KnowledgeFileCache } from './knowledgeCache.ts';
 import {
   clampText,
   classifyExternalSourceTier,
   isAllowedImageMime,
   sanitizeSafeWebUrl,
 } from './src/lib/validation.ts';
+import { getComponentById } from './src/data/motorData.ts';
 import type {
+  DiagnosisContract,
+  DiagnosisCandidate,
+  KnowledgeDocument,
   LikelihoodTier,
   MechanicMeasurements,
   SafetyAssessment,
@@ -84,6 +89,9 @@ app.get('/api/health', (_req, res) => {
 });
 
 const PORT = Number(process.env.PORT) || 3000;
+const knowledgeCache = new KnowledgeFileCache(
+  path.resolve(__dirname, '.cache', 'knowledge-discover.json')
+);
 
 const VALID_COMPONENT_IDS = [
   'fuel_pump_module',
@@ -98,6 +106,10 @@ const VALID_COMPONENT_IDS = [
   'radiator_coolant',
   'o2_sensor',
   'engine_oil',
+  'brake_system',
+  'abs_system',
+  'smart_key_immobilizer',
+  'vva_actuator',
 ];
 
 const VALID_LIKELIHOODS: LikelihoodTier[] = ['STRONG', 'MEDIUM', 'LOW', 'UNDETERMINED'];
@@ -126,6 +138,36 @@ function sanitizeMeasurements(raw: unknown): MechanicMeasurements | undefined {
     dtcScanner: clampText(obj.dtcScanner, 40) || undefined,
   };
   return Object.values(cleaned).some(Boolean) ? cleaned : undefined;
+}
+
+function confidenceFromLikelihood(l: LikelihoodTier): 'Tinggi' | 'Sedang' | 'Rendah' {
+  if (l === 'STRONG') return 'Tinggi';
+  if (l === 'MEDIUM') return 'Sedang';
+  return 'Rendah';
+}
+
+function buildInternalSources(chunks: KnowledgeDocument[]): SourceProvenance[] {
+  return chunks.map((c, idx) => ({
+    id: c.id || `internal_${idx}`,
+    sourceName: c.sourceName,
+    retrievedAt: new Date().toISOString(),
+    applicableModel: c.applicableFamilies?.join(', ') || 'Acuan umum keluarga motor',
+    sourceTier: c.sourceTier,
+    trustLevel: c.verificationStatus === 'verified' ? 'Tinggi' : 'Sedang',
+    verificationStatus: c.verificationStatus,
+    licenseNote: 'Referensi internal/acuan umum',
+    summary: clampText(c.title + (c.excerpt ? ': ' + c.excerpt : ''), 180),
+  }));
+}
+
+function buildCandidateSources(chunks: KnowledgeDocument[], componentName: string): SourceProvenance[] {
+  const lower = componentName.toLowerCase();
+  const ranked = [...chunks].sort((a, b) => {
+    const as = (a.title + ' ' + a.excerpt + ' ' + a.componentIds.join(' ')).toLowerCase().includes(lower) ? 1 : 0;
+    const bs = (b.title + ' ' + b.excerpt + ' ' + b.componentIds.join(' ')).toLowerCase().includes(lower) ? 1 : 0;
+    return bs - as || a.sourceTier - b.sourceTier;
+  });
+  return buildInternalSources(ranked.slice(0, 2));
 }
 
 function normalizeAiSafety(raw: unknown): SafetyAssessment | null {
@@ -576,26 +618,68 @@ ${
           }))
       : [];
 
-    res.json({
-      summary: clampText(parsed.summary, 420),
-      urgency:
-        finalSafety.level === 'CRITICAL' || finalSafety.level === 'WARNING'
-          ? 'Tinggi'
-          : finalSafety.level === 'CAUTION'
-          ? 'Sedang'
-          : 'Rendah',
-      symptom_interpretation: parsed.symptom_interpretation ?? baseInterpretation,
-      safety: finalSafety,
-      candidates: cleanCandidates,
-      unresolved_questions: Array.isArray(parsed.unresolved_questions)
-        ? parsed.unresolved_questions.slice(0, 4).map((q: unknown) => clampText(q, 160)).filter(Boolean)
-        : [],
-      firstCheckTip:
-        finalSafety.level === 'CRITICAL'
-          ? finalSafety.safe_actions[0]
-          : clampText(parsed.firstCheckTip, 260),
-      verification_note: VERIFICATION_DISCLAIMER,
+    const summary = clampText(parsed.summary, 420);
+    const symptomInterpretation = parsed.symptom_interpretation ?? baseInterpretation;
+    const unresolved = Array.isArray(parsed.unresolved_questions)
+      ? parsed.unresolved_questions.slice(0, 4).map((q: unknown) => clampText(q, 160)).filter(Boolean)
+      : [];
+    const firstCheckTip =
+      finalSafety.level === 'CRITICAL'
+        ? finalSafety.safe_actions[0] || clampText(parsed.firstCheckTip, 260)
+        : clampText(parsed.firstCheckTip, 260);
+    const urgency: 'Rendah' | 'Sedang' | 'Tinggi' =
+      finalSafety.level === 'CRITICAL' || finalSafety.level === 'WARNING'
+        ? 'Tinggi'
+        : finalSafety.level === 'CAUTION'
+        ? 'Sedang'
+        : 'Rendah';
+
+    const vehicleMatch = {
+      status: (familyId ? 'candidate' : 'unverified') as 'verified' | 'candidate' | 'unverified',
+      familyId,
+      familyName: familyInfo?.name,
+      motorModel,
+      year: clampText(body.year, 16) || undefined,
+      variant: clampText(body.variant, 60) || undefined,
+      note: familyId
+        ? 'Dicocokkan ke keluarga model (bukan varian resmi tervalidasi). Konfirmasi tahun/varian terhadap manual servis.'
+        : 'Keluarga model belum dikonfirmasi; hasil bersifat acuan umum.',
+    };
+
+    const internalSources = buildInternalSources(ragChunks);
+    const hypotheses: DiagnosisCandidate[] = cleanCandidates.map((c: any) => {
+      const comp = getComponentById(c.componentId);
+      const name = comp?.name || c.componentId;
+      return {
+        ...c,
+        componentName: name,
+        confidenceLabel: confidenceFromLikelihood(c.likelihood),
+        score: c.likelihood === 'STRONG' ? 5 : c.likelihood === 'MEDIUM' ? 3 : c.likelihood === 'LOW' ? 1.5 : 0.5,
+        sources: buildCandidateSources(ragChunks, name),
+        verificationStatus: 'general_reference' as const,
+      };
     });
+
+    const contract: DiagnosisContract = {
+      diagnosis_id: `diag_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
+      generated_at: new Date().toISOString(),
+      vehicle_match: vehicleMatch,
+      summary,
+      urgency,
+      safety: finalSafety,
+      symptom_interpretation: symptomInterpretation,
+      hypotheses,
+      unresolved_questions: unresolved,
+      first_check_tip: firstCheckTip,
+      sources: internalSources,
+      verification_note: VERIFICATION_DISCLAIMER,
+      // backward-compatible fields consumed by existing UI
+      candidates: hypotheses,
+      unresolvedQuestions: unresolved,
+      firstCheckTip,
+    };
+
+    res.json(contract);
   } catch (err) {
     const info = getApiErrorStatus(err);
     res.status(info.status).json({ error: info.message });
@@ -715,6 +799,18 @@ app.post('/api/knowledge/discover', aiRateLimiter, async (req, res) => {
       return;
     }
 
+    const forceRefresh = body.refresh === true;
+    if (!forceRefresh) {
+      const cached = knowledgeCache.get(vehicleModel, searchQuery);
+      if (cached) {
+        res.json({
+          ...cached,
+          cached: true,
+        });
+        return;
+      }
+    }
+
     const ai = createGeminiClient();
 
     const interaction = await ai.interactions.create({
@@ -777,7 +873,7 @@ Ringkas fakta teknis yang ditemukan dalam Bahasa Indonesia secara singkat (maksi
       limit: 3,
     });
 
-    res.json({
+    const payload = {
       query: searchQuery,
       vehicleModel,
       retrievedAt,
@@ -786,6 +882,13 @@ Ringkas fakta teknis yang ditemukan dalam Bahasa Indonesia secara singkat (maksi
       internalMatches,
       disclaimer:
         'Hasil pencarian eksternal disimpan sebagai KANDIDAT DATA dan tidak otomatis menggantikan referensi internal sebelum diverifikasi.',
+    };
+
+    knowledgeCache.set(vehicleModel, searchQuery, payload);
+
+    res.json({
+      ...payload,
+      cached: false,
     });
   } catch (err) {
     const info = getApiErrorStatus(err);

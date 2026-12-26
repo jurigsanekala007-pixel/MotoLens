@@ -11,7 +11,7 @@ export type VehicleFamilyId =
   | 'sport_injeksi_150_250'
   | 'karburator_100_150';
 
-export type MotorBrand = 'universal' | 'honda' | 'yamaha';
+export type MotorBrand = 'universal' | 'honda' | 'yamaha' | 'suzuki' | 'kawasaki';
 
 export type MotorCategory =
   | 'matic_injeksi'
@@ -118,7 +118,7 @@ export type SourceTier = 1 | 2 | 3 | 4 | 5 | 6;
 export interface SourceProvenance {
   id: string;
   sourceName: string;
-  url: string;
+  url?: string;
   publishedAt?: string;
   retrievedAt: string;
   applicableModel: string;
@@ -126,6 +126,8 @@ export interface SourceProvenance {
   trustLevel: 'Tinggi' | 'Sedang' | 'Rendah';
   verificationStatus: 'verified' | 'general_reference' | 'candidate' | 'unconfirmed';
   licenseNote: string;
+  reviewedAt?: string;
+  reviewNote?: string;
   summary: string;
 }
 
@@ -203,6 +205,24 @@ export interface MotorcycleComponent {
   disassemblyOrder: number;
   disassemblyStep: string;
   applicableTo: MotorCategory[];
+  optionalOnModels?: boolean;
+}
+
+export interface MotorModelSpec {
+  id: string;
+  brand: MotorBrand;
+  name: string;
+  category: MotorCategory;
+  familyId: VehicleFamilyId;
+  yearRange: string;
+  displacementCc: string;
+  engineCode: string;
+  valveClearance: string;
+  oilCapacity: string;
+  sparkPlugSpec: string;
+  features: string[];
+  modelComponents: string[];
+  notes: string;
 }
 
 export interface SymptomOption {
@@ -323,6 +343,7 @@ export interface ChatMessage {
 
 export interface DiagnosisCandidate {
   componentId: string;
+  componentName?: string;
   status: HealthStatus;
   confidenceLabel: 'Tinggi' | 'Sedang' | 'Rendah';
   likelihood: LikelihoodTier;
@@ -331,7 +352,37 @@ export interface DiagnosisCandidate {
   evidenceFor: string[];
   evidenceAgainst: string[];
   checks: string[];
-  verificationStatus: 'general_reference' | 'unverified';
+  sources?: SourceProvenance[];
+  verificationStatus: 'general_reference' | 'unverified' | 'candidate' | 'verified';
+}
+
+export interface DiagnosisVehicleMatch {
+  status: 'verified' | 'candidate' | 'unverified';
+  familyId?: VehicleFamilyId;
+  familyName?: string;
+  motorModel: string;
+  year?: string;
+  variant?: string;
+  note: string;
+}
+
+export interface DiagnosisContract {
+  diagnosis_id: string;
+  generated_at: string;
+  vehicle_match: DiagnosisVehicleMatch;
+  summary: string;
+  urgency: 'Rendah' | 'Sedang' | 'Tinggi';
+  safety: SafetyAssessment;
+  symptom_interpretation: SymptomInterpretation;
+  hypotheses: DiagnosisCandidate[];
+  unresolved_questions: string[];
+  first_check_tip: string;
+  sources: SourceProvenance[];
+  verification_note: string;
+  // backward-compatible fields consumed by existing UI
+  candidates: DiagnosisCandidate[];
+  unresolvedQuestions: string[];
+  firstCheckTip: string;
 }
 
 export interface SavedSession {
