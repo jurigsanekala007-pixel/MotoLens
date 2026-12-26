@@ -78,8 +78,10 @@ export function MilReferenceView({ onSelectMilForVisual }: MilReferenceViewProps
               {(
                 [
                   { id: 'all', label: 'Semua' },
-                  { id: 'honda', label: 'Sistem A' },
-                  { id: 'yamaha', label: 'Sistem B' },
+                  { id: 'honda', label: 'Honda (Sistem A)' },
+                  { id: 'yamaha', label: 'Yamaha (Sistem B)' },
+                  { id: 'suzuki', label: 'Suzuki' },
+                  { id: 'kawasaki', label: 'Kawasaki' },
                 ] as { id: MotorBrand | 'all'; label: string }[]
               ).map((tab) => (
                 <button

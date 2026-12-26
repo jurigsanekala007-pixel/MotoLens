@@ -34,12 +34,12 @@ export function resolveVisualAsset(params: {
   if (category === 'karburator' && componentId === 'throttle_body') {
     return {
       src: VISUAL_ASSETS.motoKarbuCutaway,
-      tier: 'family_schematic',
-      badgeLabel: 'Ilustrasi Konseptual · Skema Keluarga',
+      tier: 'conceptual_ai',
+      badgeLabel: 'ILUSTRASI AI — BUKAN DIAGRAM RESMI',
       matchLabel: variantConfirmed
         ? 'Keluarga karburator (non-foto resmi varian)'
         : 'Acuan umum karburator',
-      sourceNote: 'Aset visual internal MotoLens — bukan katalog suku cadang resmi pabrikan.',
+      sourceNote: 'Aset visual internal MotoLens. Bentuk, posisi, dan detail dapat berbeda dari kendaraan sebenarnya.',
       licenseNote: 'Aset konseptual internal',
       isConceptual: true,
     };
@@ -48,13 +48,13 @@ export function resolveVisualAsset(params: {
   if (COMPONENT_SPECIFIC_IMAGES.has(componentId)) {
     return {
       src,
-      tier: 'internal_component',
-      badgeLabel: 'Ilustrasi Konseptual · Komponen Internal',
+      tier: 'conceptual_ai',
+      badgeLabel: 'ILUSTRASI AI — BUKAN DIAGRAM RESMI',
       matchLabel: familyId
         ? `Generik komponen (${familyId.replace(/_/g, ' ')})`
         : 'Generik komponen sepeda motor',
       sourceNote:
-        'Visualisasi konseptual bentuk komponen — bentuk fisik, soket, dan nomor part dapat berbeda antar tahun/varian.',
+        'Visualisasi konseptual bentuk komponen. Bentuk fisik, soket, dan nomor part dapat berbeda antar tahun/varian.',
       licenseNote: 'Aset konseptual internal',
       isConceptual: true,
     };
@@ -63,10 +63,10 @@ export function resolveVisualAsset(params: {
   return {
     src,
     tier: 'conceptual_ai',
-    badgeLabel: 'Ilustrasi Konseptual · Posisi Umum',
+    badgeLabel: 'ILUSTRASI AI — BUKAN DIAGRAM RESMI',
     matchLabel: variantConfirmed
       ? 'Perkiraan posisi sistem pada keluarga model'
-      : 'Ilustrasi umum — konfirmasi varian terlebih dahulu',
+      : 'Ilustrasi umum. Konfirmasi varian terlebih dahulu',
     sourceNote:
       'Ditampilkan karena diagram resmi pabrikan untuk varian spesifik belum tersedia pada basis data lokal.',
     licenseNote: 'Aset konseptual internal',

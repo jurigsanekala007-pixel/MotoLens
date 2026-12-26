@@ -62,7 +62,7 @@ const CRITICAL_PATTERNS: { regex: RegExp; reason: string }[] = [
 const WARNING_PATTERNS: { regex: RegExp; reason: string }[] = [
   {
     regex: /rem\s*(berdecit|bunyi|kurang\s*gigit|berat)/i,
-    reason: 'Performa rem berpotensi menurun — segera periksa kanvas/minyak rem',
+    reason: 'Performa rem berpotensi menurun. Segera periksa kanvas/minyak rem',
   },
   {
     regex: /overheat|panas\s*(berlebih|ekstrem)|kipas\s*(radiator\s*)?mati|coolant\s*(habis|mendidih)|indikator\s*suhu\s*nyala/i,
@@ -74,7 +74,7 @@ const WARNING_PATTERNS: { regex: RegExp; reason: string }[] = [
   },
   {
     regex: /asap\s*(putih\s*tebal|biru|kebiruan)/i,
-    reason: 'Oli berpotensi ikut terbakar atau habis — hindari perjalanan jauh',
+    reason: 'Oli berpotensi ikut terbakar atau habis. Hindari perjalanan jauh',
   },
   {
     regex: /ban\s*(bocor|gundul|benjol)|velg\s*(penyok|oleng)|komstir\s*(oblak|goyang)/i,
@@ -116,7 +116,7 @@ export function evaluateSafety(input: EvaluateSafetyInput): SafetyAssessment {
     warningTriggers.push('Oli mesin cepat berkurang (risiko pelumasan kurang / macet)');
   }
   if (symptomIds.includes('karburator_banjir')) {
-    criticalTriggers.push('Kebocoran/banjir bahan bakar — berisiko terbakar bila terkena percikan panas');
+    criticalTriggers.push('Kebocoran/banjir bahan bakar. Berisiko terbakar bila terkena percikan panas');
   }
 
   if (sensoryIds.includes('asap_putih_tebal') || sensoryIds.includes('asap_kebiruan')) {
@@ -149,7 +149,7 @@ export function evaluateSafety(input: EvaluateSafetyInput): SafetyAssessment {
     }
     const compPsi = Number(m.compressionPsi);
     if (Number.isFinite(compPsi) && compPsi > 0 && compPsi < 110) {
-      warningTriggers.push(`Kompresi mesin rendah (${compPsi} PSI) — perlu inspeksi mekanik`);
+      warningTriggers.push(`Kompresi mesin rendah (${compPsi} PSI). Perlu inspeksi mekanik`);
     }
   }
 
@@ -171,13 +171,13 @@ export function evaluateSafety(input: EvaluateSafetyInput): SafetyAssessment {
     return {
       level: 'CRITICAL',
       ride_recommendation: 'turn_off_call_professional',
-      headline: 'Bahaya Kritis Terdeteksi — Jangan Kendarai Motor',
+      headline: 'Risiko keselamatan mendesak',
       triggers: dedupe(criticalTriggers),
       escalation_required: true,
       safe_actions: [
         'Tepikan dan matikan mesin serta kunci kontak di area aman.',
         'Jauhkan dari percikan api atau sumber panas bila ada bau/tetesan bensin atau asap.',
-        'Jangan memaksa bongkar sendiri area rem, bensin bertekanan, kemudi, atau kelistrikan berat — hubungi bengkel profesional atau layanan derek.',
+        'Jangan memaksa bongkar sendiri area rem, bensin bertekanan, kemudi, atau kelistrikan berat. Hubungi bengkel profesional atau layanan derek.',
       ],
     };
   }
@@ -186,7 +186,7 @@ export function evaluateSafety(input: EvaluateSafetyInput): SafetyAssessment {
     return {
       level: 'WARNING',
       ride_recommendation: 'stop_riding_inspect',
-      headline: 'Peringatan Keselamatan — Hentikan Pemakaian Sampai Diperiksa',
+      headline: 'Jangan lanjutkan penggunaan sebelum diperiksa',
       triggers: dedupe(warningTriggers),
       escalation_required: true,
       safe_actions: [
@@ -201,7 +201,7 @@ export function evaluateSafety(input: EvaluateSafetyInput): SafetyAssessment {
     return {
       level: 'CAUTION',
       ride_recommendation: 'inspect_before_extended_use',
-      headline: 'Perlu Perhatian — Periksa Sebelum Perjalanan Jauh',
+      headline: 'Perlu pemeriksaan',
       triggers: dedupe(cautionTriggers),
       escalation_required: false,
       safe_actions: [
@@ -214,7 +214,7 @@ export function evaluateSafety(input: EvaluateSafetyInput): SafetyAssessment {
   return {
     level: 'NORMAL',
     ride_recommendation: 'safe_to_inspect',
-    headline: 'Tidak Ada Indikasi Bahaya Kritis',
+    headline: 'Tidak ada tanda bahaya yang teridentifikasi',
     triggers: [],
     escalation_required: false,
     safe_actions: [
@@ -360,7 +360,7 @@ export function evaluateMechanicMeasurements(m?: MechanicMeasurements): Measurem
         componentId: 'crank_piston',
         polarity: 'for',
         scoreDelta: 4.5,
-        note: `Tes kompresi: ${compPsi} PSI (rendah — cek ring piston, klep, atau paking head).`,
+        note: `Tes kompresi: ${compPsi} PSI (rendah. Cek ring piston, klep, atau paking head).`,
       });
     } else if (compPsi >= 135) {
       findings.push({

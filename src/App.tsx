@@ -43,6 +43,7 @@ import {
   mergeSafety,
 } from './lib/safetyEngine.ts';
 import { TopBar } from './components/TopBar.tsx';
+import { Home, Wrench, BookOpen, Columns2, Cpu, Eye, ClipboardList } from 'lucide-react';
 import { DashboardView } from './components/DashboardView.tsx';
 import { MotorcycleCanvas } from './components/MotorcycleCanvas.tsx';
 import { DiagnosticPanel } from './components/DiagnosticPanel.tsx';
@@ -104,10 +105,11 @@ export default function App() {
   const [audienceMode, setAudienceMode] = useState<AudienceMode>('owner');
   const [mechanicMeasurements, setMechanicMeasurements] = useState<MechanicMeasurements>({});
 
-  // Motorcycle & diagnostic state (brand-neutral profile)
+  // Motorcycle & diagnostic state
   const [motorBrand, setMotorBrand] = useState<MotorBrand>('universal');
   const [motorCategory, setMotorCategory] = useState<MotorCategory>('matic_injeksi');
   const [vehicleFamilyId, setVehicleFamilyId] = useState<VehicleFamilyId>('skutik_injeksi_150_160');
+  const [selectedModelId, setSelectedModelId] = useState<string | null>(null);
   const [selectedModelName, setSelectedModelName] = useState('Matik Injeksi 125–150cc (Radiator)');
   const [vehicleMeta, setVehicleMeta] = useState<VehicleMeta>({
     year: '',
@@ -132,10 +134,13 @@ export default function App() {
 
   // Visualization state
   const [viewMode, setViewMode] = useState<VisualMode>('X_RAY');
+  const [mobileWorkspacePane, setMobileWorkspacePane] = useState<'visual' | 'diagnose'>('visual');
   const [faultSimulation, setFaultSimulation] = useState(true);
   const [selectedComponentId, setSelectedComponentId] = useState<string | null>('fuel_injector_assy');
   const [cameraTarget, setCameraTarget] = useState<{ x: number; y: number; zoom: number } | null>(null);
   const [focusReason, setFocusReason] = useState<string | null>(null);
+  const [threeViewerEnabled, setThreeViewerEnabled] = useState(false);
+  const [interviewProgress, setInterviewProgress] = useState<'starting' | 'questioning' | 'complete'>('starting');
 
   // Chat state
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_CHAT);
@@ -420,7 +425,7 @@ export default function App() {
     } else if (oilAgeKm >= 3000) {
       scores.engine_oil = Math.max(scores.engine_oil ?? 0, 2.2);
       if (!reasons.engine_oil) {
-        reasons.engine_oil = `Usia oli mencapai ${oilAgeKm.toLocaleString('id-ID')} km — disarankan ganti oli rutin.`;
+        reasons.engine_oil = `Usia oli mencapai ${oilAgeKm.toLocaleString('id-ID')} km. Disarankan ganti oli rutin.`;
       }
       pushFor('engine_oil', `Usia oli ${oilAgeKm.toLocaleString('id-ID')} km`);
     }
@@ -428,16 +433,16 @@ export default function App() {
       scores.air_filter = Math.max(scores.air_filter ?? 0, 1.8);
       scores.spark_plug = Math.max(scores.spark_plug ?? 0, 1.8);
       if (!reasons.air_filter) {
-        reasons.air_filter = `Odometer ${odometerKm.toLocaleString('id-ID')} km — cek/ganti filter udara berkala.`;
+        reasons.air_filter = `Odometer ${odometerKm.toLocaleString('id-ID')} km. Cek/ganti filter udara berkala.`;
       }
       if (!reasons.spark_plug) {
-        reasons.spark_plug = `Odometer ${odometerKm.toLocaleString('id-ID')} km — cek celah & kondisi elektroda busi.`;
+        reasons.spark_plug = `Odometer ${odometerKm.toLocaleString('id-ID')} km. Cek celah & kondisi elektroda busi.`;
       }
     }
     if (odometerKm >= 20000 && motorCategory === 'matic_injeksi') {
       scores.cvt_unit = Math.max(scores.cvt_unit ?? 0, 2.0);
       if (!reasons.cvt_unit) {
-        reasons.cvt_unit = `Odometer ${odometerKm.toLocaleString('id-ID')} km — periksa keausan V-Belt & roller CVT.`;
+        reasons.cvt_unit = `Odometer ${odometerKm.toLocaleString('id-ID')} km. Periksa keausan V-Belt & roller CVT.`;
       }
     }
 
@@ -883,39 +888,16 @@ export default function App() {
         activeSection={activeSection}
         onNavigate={setActiveSection}
         onResetDiagnosis={handleResetDiagnosis}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
       />
-
-      {/* Mobile Compact Section Tabs */}
-      <div className="flex md:hidden items-center gap-1 px-3 py-1.5 bg-[#0F172A] border-b border-[#334155]/80 shrink-0 overflow-x-auto">
-        {(
-          [
-            { id: 'home', label: 'Beranda' },
-            { id: 'workspace', label: 'Diagnosa & Visual' },
-            { id: 'knowledge', label: 'Basis Data' },
-            { id: 'compare', label: 'Bandingkan' },
-            { id: 'mil', label: 'Kode MIL' },
-          ] as { id: AppSection; label: string }[]
-        ).map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveSection(tab.id)}
-            className={`px-3 py-1 text-xs font-medium rounded whitespace-nowrap shrink-0 cursor-pointer ${
-              activeSection === tab.id
-                ? 'bg-[#38BDF8] text-[#0F172A] font-semibold'
-                : 'text-[#94A3B8] hover:text-[#F8FAFC]'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
 
       {/* Main Content Area */}
       <main className="flex-1 min-h-0 overflow-hidden">
         {activeSection === 'home' && (
           <DashboardView
             motorCategory={motorCategory}
+            selectedModelId={selectedModelId}
             selectedModelName={selectedModelName}
             vehicleMeta={vehicleMeta}
             odometerKm={odometerKm}
@@ -936,11 +918,44 @@ export default function App() {
 
         {activeSection === 'workspace' && (
           <div className="flex flex-col lg:flex-row h-full overflow-hidden">
+            {/* Mobile Workspace Pane Switcher (prevents 52%/48% squishing on phones) */}
+            <div className="flex lg:hidden items-center gap-1 p-1.5 bg-[#0F172A] border-b border-[#334155] shrink-0">
+              <button
+                type="button"
+                onClick={() => setMobileWorkspacePane('visual')}
+                className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold rounded cursor-pointer transition-colors ${
+                  mobileWorkspacePane === 'visual'
+                    ? 'bg-[#38BDF8] text-[#0F172A]'
+                    : 'bg-[#1E293B] text-[#94A3B8]'
+                }`}
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>Visual X-Ray</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileWorkspacePane('diagnose')}
+                className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold rounded cursor-pointer transition-colors ${
+                  mobileWorkspacePane === 'diagnose'
+                    ? 'bg-[#38BDF8] text-[#0F172A]'
+                    : 'bg-[#1E293B] text-[#94A3B8]'
+                }`}
+              >
+                <ClipboardList className="w-3.5 h-3.5" />
+                <span>Diagnosa & AI ({candidates.length})</span>
+              </button>
+            </div>
+
             {/* Visual Canvas Zone */}
-            <div className="h-[52%] lg:h-full lg:w-[60%] min-h-0 border-b lg:border-b-0 lg:border-r border-[#334155] shrink-0">
+            <div
+              className={`${
+                mobileWorkspacePane === 'visual' ? 'flex-1' : 'hidden'
+              } lg:block lg:h-full lg:w-[60%] min-h-0 lg:border-r border-[#334155] shrink-0`}
+            >
               <MotorcycleCanvas
                 motorCategory={motorCategory}
                 familyId={vehicleFamilyId}
+                selectedModelId={selectedModelId}
                 variantConfirmed={vehicleMeta.confirmed}
                 viewMode={viewMode}
                 onChangeViewMode={setViewMode}
@@ -967,7 +982,11 @@ export default function App() {
             </div>
 
             {/* Diagnostic & AI Drawer Zone */}
-            <div className="flex flex-col flex-1 min-h-0 lg:w-[40%] bg-[#0F172A] overflow-hidden">
+            <div
+              className={`${
+                mobileWorkspacePane === 'diagnose' ? 'flex flex-1' : 'hidden'
+              } lg:flex flex-col min-h-0 lg:w-[40%] bg-[#0F172A] overflow-hidden`}
+            >
               <div className="flex items-center border-b border-[#334155] px-4 shrink-0 bg-[#0F172A]">
                 <button
                   type="button"
@@ -1012,11 +1031,31 @@ export default function App() {
                     safetyAssessment={safetyAssessment}
                     mechanicMeasurements={mechanicMeasurements}
                     onChangeMeasurements={setMechanicMeasurements}
+                    motorBrand={motorBrand}
+                    onChangeMotorBrand={setMotorBrand}
                     motorCategory={motorCategory}
                     vehicleFamilyId={vehicleFamilyId}
                     onChangeMotorCategory={(cat) => {
                       setMotorCategory(cat);
                       setVehicleFamilyId(getDefaultFamilyForCategory(cat).id);
+                    }}
+                    selectedModelId={selectedModelId}
+                    onSelectCuratedModel={(model) => {
+                      if (!model) {
+                        setSelectedModelId(null);
+                        return;
+                      }
+                      setSelectedModelId(model.id);
+                      setMotorBrand(model.brand);
+                      setMotorCategory(model.category);
+                      setVehicleFamilyId(model.familyId);
+                      setSelectedModelName(model.name);
+                      setVehicleMeta((prev) => ({
+                        ...prev,
+                        year: prev.year || model.yearRange,
+                        variant: model.features.slice(0, 2).join(' / '),
+                        confirmed: true,
+                      }));
                     }}
                     selectedModelName={selectedModelName}
                     onChangeModelName={setSelectedModelName}
@@ -1240,6 +1279,37 @@ export default function App() {
         candidates={candidates}
         troubleshootingNotes={troubleshootingNotes}
       />
+
+      {/* Mobile Thumb-Friendly Bottom Navigation Bar */}
+      <nav
+        aria-label="Navigasi seluler"
+        className="grid grid-cols-5 md:hidden bg-[#0F172A] border-t border-[#334155] shrink-0 z-30"
+      >
+        {(
+          [
+            { id: 'home', label: 'Beranda', Icon: Home },
+            { id: 'workspace', label: 'Diagnosa', Icon: Wrench },
+            { id: 'knowledge', label: 'Data', Icon: BookOpen },
+            { id: 'compare', label: 'Banding', Icon: Columns2 },
+            { id: 'mil', label: 'MIL', Icon: Cpu },
+          ] as { id: AppSection; label: string; Icon: typeof Home }[]
+        ).map(({ id, label, Icon }) => {
+          const active = activeSection === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setActiveSection(id)}
+              className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium cursor-pointer transition-colors ${
+                active ? 'text-[#38BDF8]' : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       <OfflineIndicator />
       <PWAInstallBanner />

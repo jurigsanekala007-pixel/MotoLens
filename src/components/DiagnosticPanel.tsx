@@ -9,6 +9,11 @@ import {
   getComponentById,
 } from '../data/motorData.ts';
 import {
+  MOTOR_BRAND_LABELS,
+  getMotorModelById,
+  getMotorModelsByBrand,
+} from '../data/motorModels.ts';
+import {
   AnswerValue,
   AudienceMode,
   ComplaintMedia,
@@ -16,7 +21,9 @@ import {
   DynamicFollowupQuestion,
   LikelihoodTier,
   MechanicMeasurements,
+  MotorBrand,
   MotorCategory,
+  MotorModelSpec,
   SafetyAssessment,
   SavedSession,
   SensoryGroup,
@@ -97,9 +104,13 @@ interface DiagnosticPanelProps {
   safetyAssessment: SafetyAssessment;
   mechanicMeasurements: MechanicMeasurements;
   onChangeMeasurements: (next: MechanicMeasurements) => void;
+  motorBrand?: MotorBrand;
+  onChangeMotorBrand?: (brand: MotorBrand) => void;
   motorCategory: MotorCategory;
   vehicleFamilyId?: VehicleFamilyId;
   onChangeMotorCategory: (cat: MotorCategory) => void;
+  selectedModelId?: string | null;
+  onSelectCuratedModel?: (model: MotorModelSpec | null) => void;
   selectedModelName: string;
   onChangeModelName: (model: string) => void;
   vehicleMeta: VehicleMeta;
@@ -156,9 +167,13 @@ export function DiagnosticPanel({
   safetyAssessment,
   mechanicMeasurements,
   onChangeMeasurements,
+  motorBrand = 'universal',
+  onChangeMotorBrand,
   motorCategory,
   vehicleFamilyId,
   onChangeMotorCategory,
+  selectedModelId,
+  onSelectCuratedModel,
   selectedModelName,
   onChangeModelName,
   vehicleMeta,
@@ -197,6 +212,14 @@ export function DiagnosticPanel({
   const [symptomSearch, setSymptomSearch] = useState('');
   const [expandedCandId, setExpandedCandId] = useState<string | null>(null);
   const [showMeasureForm, setShowMeasureForm] = useState(true);
+  const [openSections, setOpenSections] = useState({
+    motor: true,
+    symptoms: true,
+    questions: true,
+    results: true,
+  });
+  const toggleSection = (key: keyof typeof openSections) =>
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
   const [treeIdx, setTreeIdx] = useState(0);
   const [blinkLong, setBlinkLong] = useState(0);
   const [blinkShort, setBlinkShort] = useState(0);
@@ -580,7 +603,7 @@ export function DiagnosticPanel({
               onClick={() => onChangeAudienceMode('mechanic')}
               className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded cursor-pointer transition-colors ${
                 isMechanic
-                  ? 'bg-[#38BDF8] text-[#0F172A] font-semibold'
+                  ? 'bg-[#F59E0B] text-[#0F172A] font-semibold'
                   : 'text-[#94A3B8] hover:text-[#F8FAFC]'
               }`}
             >
@@ -597,16 +620,38 @@ export function DiagnosticPanel({
 
       {/* Step 1: Identifikasi Motor Berurutan & Konfirmasi Varian */}
       <section className="space-y-2.5 pt-3 border-t border-[#334155]/70">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs font-semibold text-[#94A3B8]">
-            1. Identifikasi Motor & Konfirmasi
-          </h3>
-          {vehicleMeta.confirmed && (
-            <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#6EE7B7]">
-              <CheckCircle2 className="w-3 h-3" /> Terkonfirmasi
-            </span>
-          )}
-        </div>
+        <button
+          type="button"
+          onClick={() => toggleSection('motor')}
+          aria-expanded={openSections.motor}
+          className="w-full flex items-center justify-between gap-2 text-left cursor-pointer group"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <h3 className="text-xs font-semibold text-[#94A3B8] group-hover:text-[#F8FAFC] transition-colors">
+              1. Identifikasi Motor & Konfirmasi
+            </h3>
+            {vehicleMeta.confirmed && (
+              <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#6EE7B7]">
+                <CheckCircle2 className="w-3 h-3" /> Terkonfirmasi
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {!openSections.motor && (
+              <span className="text-[10px] font-mono text-[#7DD3FC] max-w-[140px] truncate">
+                {selectedModelName || activeProfile.name}
+              </span>
+            )}
+            {openSections.motor ? (
+              <ChevronUp className="w-3.5 h-3.5 text-[#94A3B8]" />
+            ) : (
+              <ChevronDown className="w-3.5 h-3.5 text-[#94A3B8]" />
+            )}
+          </div>
+        </button>
+
+        {openSections.motor && (
+          <div className="space-y-2.5">
 
         <div className="grid grid-cols-2 gap-1.5">
           {MOTOR_PROFILES.map((profile) => {
@@ -637,6 +682,80 @@ export function DiagnosticPanel({
         </div>
 
         <div className="space-y-1.5">
+          {onChangeMotorBrand && onSelectCuratedModel && (
+            <div className="space-y-1.5 pb-1">
+              <div className="flex flex-wrap gap-1">
+                {(['universal', 'honda', 'yamaha', 'suzuki', 'kawasaki'] as MotorBrand[]).map((b) => (
+                  <button
+                    key={b}
+                    type="button"
+                    onClick={() => {
+                      onChangeMotorBrand(b);
+                      if (selectedModelId) {
+                        const cur = getMotorModelById(selectedModelId);
+                        if (cur && b !== 'universal' && cur.brand !== b) {
+                          onSelectCuratedModel(null);
+                        }
+                      }
+                    }}
+                    className={`px-2 py-1 rounded text-[11px] font-medium border cursor-pointer transition-colors ${
+                      motorBrand === b
+                        ? 'bg-[#38BDF8]/15 border-[#38BDF8] text-[#7DD3FC]'
+                        : 'bg-[#0F172A] border-[#334155] text-[#94A3B8] hover:text-[#F8FAFC]'
+                    }`}
+                  >
+                    {b === 'universal' ? 'Semua' : MOTOR_BRAND_LABELS[b]}
+                  </button>
+                ))}
+              </div>
+              <select
+                aria-label="Pilih model motor spesifik"
+                value={selectedModelId ?? ''}
+                onChange={(e) => {
+                  const chosen = e.target.value ? getMotorModelById(e.target.value) ?? null : null;
+                  onSelectCuratedModel(chosen);
+                }}
+                className="w-full px-3 py-2 text-xs bg-[#0F172A] border border-[#334155] rounded-md text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8] cursor-pointer"
+              >
+                <option value="">-- Pilih Model Populer (Opsional) --</option>
+                {getMotorModelsByBrand(motorBrand).map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name} ({m.displacementCc})
+                  </option>
+                ))}
+              </select>
+              {(() => {
+                const activeSpec = getMotorModelById(selectedModelId);
+                if (!activeSpec) return null;
+                return (
+                  <div className="p-2.5 rounded-md bg-[#0F172A]/90 border border-[#38BDF8]/30 text-[11px] space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1">
+                      <span className="font-semibold text-[#7DD3FC]">{activeSpec.engineCode}</span>
+                      <span className="font-mono text-[#94A3B8]">{activeSpec.yearRange}</span>
+                    </div>
+                    <p className="text-[#CBD5E1]">
+                      Klep: <span className="font-mono text-[#F8FAFC]">{activeSpec.valveClearance}</span>
+                    </p>
+                    <p className="text-[#CBD5E1]">
+                      Oli: <span className="font-mono text-[#F8FAFC]">{activeSpec.oilCapacity}</span> · Busi:{' '}
+                      <span className="font-mono text-[#F8FAFC]">{activeSpec.sparkPlugSpec}</span>
+                    </p>
+                    <div className="flex flex-wrap gap-1 pt-0.5">
+                      {activeSpec.features.map((feat) => (
+                        <span
+                          key={feat}
+                          className="px-1.5 py-0.5 rounded bg-[#1E293B] border border-[#334155] text-[10px] text-[#E2E8F0]"
+                        >
+                          {feat}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
           <select
             aria-label="Pilih tipe kapasitas mesin"
             value={modelPresets.includes(selectedModelName) ? selectedModelName : ''}
@@ -728,6 +847,8 @@ export function DiagnosticPanel({
             />
           </label>
         </div>
+          </div>
+        )}
       </section>
 
       {/* Mechanic Mode Only: Quantitative Measurement Panel */}
@@ -834,10 +955,30 @@ export function DiagnosticPanel({
 
       {/* Step 2: 4 Metode Diagnosa + Kondisi Saat Kejadian */}
       <section className="space-y-3 pt-3 border-t border-[#334155]/70">
-        <div className="space-y-2">
-          <h3 className="text-xs font-semibold text-[#94A3B8]">
+        <button
+          type="button"
+          onClick={() => toggleSection('symptoms')}
+          aria-expanded={openSections.symptoms}
+          className="w-full flex items-center justify-between gap-2 text-left cursor-pointer group"
+        >
+          <h3 className="text-xs font-semibold text-[#94A3B8] group-hover:text-[#F8FAFC] transition-colors">
             2. Input Keluhan & Gejala
           </h3>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="text-[10px] font-mono text-[#7DD3FC]">
+              {selectedSymptoms.length + selectedSensory.length} dipilih
+            </span>
+            {openSections.symptoms ? (
+              <ChevronUp className="w-3.5 h-3.5 text-[#94A3B8]" />
+            ) : (
+              <ChevronDown className="w-3.5 h-3.5 text-[#94A3B8]" />
+            )}
+          </div>
+        </button>
+
+        {openSections.symptoms && (
+        <div className="space-y-3">
+        <div className="space-y-2">
           <div className="grid grid-cols-4 gap-0.5 p-0.5 bg-[#1E293B] border border-[#334155] rounded-md">
             {(
               [
@@ -1283,14 +1424,28 @@ export function DiagnosticPanel({
             )}
           </div>
         )}
+        </div>
+        )}
       </section>
 
       {/* Step 3: Dynamic AI Follow-up Interview + Ya / Tidak / Tidak tahu */}
       <section className="space-y-2.5 pt-3 border-t border-[#334155]/70">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xs font-semibold text-[#94A3B8]">
-            3. Wawancara Diagnosa ({answeredCount}/{combinedQuestions.length})
-          </h3>
+          <button
+            type="button"
+            onClick={() => toggleSection('questions')}
+            aria-expanded={openSections.questions}
+            className="inline-flex items-center gap-1.5 text-left cursor-pointer group"
+          >
+            <h3 className="text-xs font-semibold text-[#94A3B8] group-hover:text-[#F8FAFC] transition-colors">
+              3. Wawancara Diagnosa ({answeredCount}/{combinedQuestions.length})
+            </h3>
+            {openSections.questions ? (
+              <ChevronUp className="w-3.5 h-3.5 text-[#94A3B8]" />
+            ) : (
+              <ChevronDown className="w-3.5 h-3.5 text-[#94A3B8]" />
+            )}
+          </button>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -1316,6 +1471,8 @@ export function DiagnosticPanel({
           </div>
         </div>
 
+        {openSections.questions && (
+          <div className="space-y-2.5">
         {qError && <p className="text-[11px] text-[#FCA5A5]">{qError}</p>}
 
         {combinedQuestions.length > 0 && activeStep ? (
@@ -1412,7 +1569,7 @@ export function DiagnosticPanel({
                     ? activeStep.yesNote
                     : answers[activeStep.id] === 'no'
                     ? activeStep.noNote
-                    : 'Ditandai belum diketahui — tidak dipaksa sebagai bukti kerusakan.'}
+                    : 'Ditandai belum diketahui. Tidak dipaksa sebagai bukti kerusakan.'}
                 </p>
               )}
             </div>
@@ -1422,14 +1579,28 @@ export function DiagnosticPanel({
             Pilih gejala atau tekan <strong className="text-[#38BDF8]">Tanya Lanjutan AI</strong> agar sistem menyusun pertanyaan dinamis yang relevan.
           </p>
         )}
+          </div>
+        )}
       </section>
 
       {/* Hasil Kandidat Komponen */}
       <section className="space-y-2.5 pt-3 border-t border-[#334155]/70">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xs font-semibold text-[#F8FAFC]">
-            {isMechanic ? 'Diagnosis Diferensial' : 'Kemungkinan Penyebab Utama'}
-          </h3>
+          <button
+            type="button"
+            onClick={() => toggleSection('results')}
+            aria-expanded={openSections.results}
+            className="inline-flex items-center gap-1.5 text-left cursor-pointer group"
+          >
+            <h3 className="text-xs font-semibold text-[#F8FAFC] group-hover:text-[#38BDF8] transition-colors">
+              {isMechanic ? 'Diagnosis Diferensial' : 'Kemungkinan Penyebab Utama'} ({candidates.length})
+            </h3>
+            {openSections.results ? (
+              <ChevronUp className="w-3.5 h-3.5 text-[#94A3B8]" />
+            ) : (
+              <ChevronDown className="w-3.5 h-3.5 text-[#94A3B8]" />
+            )}
+          </button>
           {candidates.length > 0 && (
             <div className="flex items-center gap-2.5">
               <button
@@ -1456,6 +1627,9 @@ export function DiagnosticPanel({
             </div>
           )}
         </div>
+
+        {openSections.results && (
+          <div className="space-y-2.5">
 
         {candidates.length === 0 ? (
           <p className="text-xs text-[#94A3B8] py-2">
@@ -1562,13 +1736,15 @@ export function DiagnosticPanel({
                       )}
                       <p className="text-[10px] text-[#94A3B8] inline-flex items-start gap-1">
                         <Info className="w-3 h-3 shrink-0 mt-0.5 text-[#38BDF8]" />
-                        <span>Acuan umum — cocokkan manual servis sesuai varian motor.</span>
+                        <span>Acuan umum. Cocokkan manual servis sesuai varian motor.</span>
                       </p>
                     </div>
                   )}
                 </div>
               );
             })}
+          </div>
+        )}
           </div>
         )}
       </section>

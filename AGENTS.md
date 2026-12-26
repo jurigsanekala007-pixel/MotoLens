@@ -25,3 +25,14 @@
 - `npm run start` uses `node server.ts` (TS file) while dev uses `tsx`; confirm runtime support before relying on `start` in production.
 - No README. `index.html` is Indonesian and PWA-themed (MotoLens AI). `DISABLE_HMR` env toggles Vite HMR/watch (AI Studio behavior) — don't remove that logic.
 - When changing diagnosis/safety/validation/knowledge behavior, update/run `npm run test` and `npm run lint`.
+
+<!-- antislop:start -->
+## antislop
+For UI, copy, people, mobile layout, or code comments work, read `antislop.md` (core) and then the skill for the task:
+- UI / visual: `skills/antislop-ui/SKILL.md`
+- Copy & text: `skills/antislop-copywriting/SKILL.md`
+- People: `skills/antislop-human/SKILL.md`
+- Mobile / responsive: `skills/antislop-layoutmobile/SKILL.md`
+- Code comments: `skills/antislop-code/SKILL.md`
+Before starting, ask the user when antislop applies: during the work, or after it is done.
+<!-- antislop:end -->

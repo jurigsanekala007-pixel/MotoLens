@@ -20,4 +20,4 @@
 9. **Client Timestamp Tampering**: Menulis `createdAt` masa lalu/depan (tidak sama dengan `request.time`).
 10. **Immutable Field Modification**: Mengubah `ownerId` atau `createdAt` saat `update` sesi.
 11. **Oversized String / ID Poisoning**: `sessionId` 200 karakter atau `motorName` 1.000 karakter.
-12. **Unbounded / Invalid Array & Enum**: `symptoms` berisi 15 item, `symptoms[0]` berupa angka, atau `brand: "suzuki"` (di luar enum `honda|yamaha`).
+12. **Unbounded / Invalid Array & Enum**: `symptoms` berisi 15 item, `symptoms[0]` berupa angka, atau `brand: "ducati"` (di luar enum `universal|honda|yamaha|suzuki|kawasaki`).

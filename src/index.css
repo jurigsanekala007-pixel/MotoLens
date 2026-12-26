@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -7,11 +7,77 @@
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
+/* Design tokens (design.md §16) */
+:root {
+  color-scheme: light;
+  --color-brand-900: #142536;
+  --color-brand-700: #21445B;
+  --color-primary-600: #087E8B;
+  --color-primary-100: #DDF3F3;
+  --color-accent-500: #F28C28;
+  --color-accent-100: #FFF0DE;
+
+  --color-success-700: #18794E;
+  --color-success-100: #E6F5EC;
+  --color-warning-700: #946200;
+  --color-warning-100: #FFF4D6;
+  --color-danger-700: #B42318;
+  --color-danger-100: #FEECEB;
+
+  --color-text: #17212B;
+  --color-text-muted: #455463;
+  --color-placeholder: #718096;
+  --color-border: #D6DEE5;
+  --color-surface: #FFFFFF;
+  --color-canvas: #F6F8FA;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-dialog: 1.25rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  --control-height: 3rem;
+  --content-max-width: 80rem;
+}
+
+:root[data-theme="dark"],
+:root:not([data-theme="light"]) {
+  color-scheme: dark;
+  --color-brand-900: #F8FAFC;
+  --color-brand-700: #CBD5E1;
+  --color-primary-600: #38BDF8;
+  --color-primary-100: rgba(56, 189, 248, 0.16);
+  --color-accent-500: #F59E0B;
+  --color-accent-100: rgba(245, 158, 11, 0.16);
+
+  --color-success-700: #6EE7B7;
+  --color-success-100: rgba(6, 78, 59, 0.35);
+  --color-warning-700: #FCD34D;
+  --color-warning-100: rgba(120, 53, 15, 0.4);
+  --color-danger-700: #FCA5A5;
+  --color-danger-100: rgba(127, 29, 29, 0.45);
+
+  --color-text: #F8FAFC;
+  --color-text-muted: #94A3B8;
+  --color-placeholder: #64748B;
+  --color-border: #334155;
+  --color-surface: #1E293B;
+  --color-canvas: #0F172A;
+}
+
 @layer base {
   html, body, #root {
     height: 100%;
-    background-color: #0F172A;
-    color: #F8FAFC;
+    background-color: var(--color-canvas);
+    color: var(--color-text);
     font-family: var(--font-sans);
   }
 }
