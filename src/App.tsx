@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Check } from 'lucide-react';
 import {
   MIL_CODES,
   MOTOR_PROFILES,
@@ -152,6 +153,15 @@ export default function App() {
   const [cloudSessions, setCloudSessions] = useState<CloudDiagnosticSession[]>([]);
   const [cloudBusy, setCloudBusy] = useState(false);
   const [cloudSyncNote, setCloudSyncNote] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let timeoutId: number;
+    if (toastMessage) {
+      timeoutId = window.setTimeout(() => setToastMessage(null), 2400);
+    }
+    return () => window.clearTimeout(timeoutId);
+  }, [toastMessage]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (u) => {
@@ -884,6 +894,18 @@ export default function App() {
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#0F172A] text-[#F8FAFC]">
+      {/* Toast Notification System (motodiag pattern) */}
+      {toastMessage && (
+        <div
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-lg bg-[#10243e] border border-[#38bdff]/60 text-xs font-medium text-[#f0f7ff] shadow-lg animate-slide-in"
+        >
+          <span className="flex items-center gap-2">
+            <Check className="w-4 h-4 text-[#22c55e]" />
+            {toastMessage}
+          </span>
+        </div>
+      )}
+
       <TopBar
         activeSection={activeSection}
         onNavigate={setActiveSection}

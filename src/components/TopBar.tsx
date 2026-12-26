@@ -1,4 +1,6 @@
 import { AppSection, VisualMode } from '../types/motolens.ts';
+import React, { ReactNode } from 'react';
+import { Layers, Square, Loader2, X } from 'lucide-react';
 
 interface TopBarProps {
   activeSection: AppSection;
@@ -29,6 +31,14 @@ export function TopBar({
     CUTAWAY: 'Cutaway',
     EXPLODED: 'Exploded',
     ISOLATION: 'Isolation',
+  };
+
+  // Icon mapping for visual modes (motodiag pattern)
+  const modeIcons = {
+    X_RAY: <Loader2 className="w-4 h-4 shrink-0" />,
+    CUTAWAY: <Layers className="w-4 h-4 shrink-0" />,
+    EXPLODED: <Square className="w-4 h-4 shrink-0" />,
+    ISOLATION: <X className="w-4 h-4 shrink-0" />,
   };
 
   // Active class for each mode button
@@ -93,6 +103,7 @@ export function TopBar({
                 className={getModeClasses(modeKey)}
                 aria-label={`Mode ${modeLabels[modeKey]}`}
               >
+                {modeIcons[modeKey]}
                 {modeLabels[modeKey]}
               </button>
             ))}
