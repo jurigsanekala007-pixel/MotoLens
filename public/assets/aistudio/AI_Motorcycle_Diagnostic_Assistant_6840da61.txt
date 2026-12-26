@@ -1,0 +1,647 @@
+BLUEPRINT INDUK
+AI Motorcycle Diagnostic Assistant
+Konsep ditetapkan
+AI Motorcycle Diagnostic
+Intelligent Motorcycle Troubleshooting & Repair Guidance
+Aplikasi asisten diagnosis kendaraan roda dua yang menggabungkan database teknis, pencarian informasi eksternal, kecerdasan buatan, analisis visual, dan panduan perbaikan.
+Hybrid Data
+
+Database internal + pencarian eksternal
+Dual Audience
+
+Pemilik motor + mekanik
+AI Diagnosis
+
+Analisis gejala dan penyebab
+Dual Visual
+
+Referensi teknis + ilustrasi AI
+Ada satu prinsip yang harus menjadi fondasi seluruh aplikasi:
+
+AI bertugas menganalisis dan menjelaskan. Sumber teknis menjadi dasar faktual. Pengguna atau mekanik melakukan pemeriksaan untuk mengonfirmasi kerusakan.
+
+Jangan membuat AI langsung menetapkan komponen rusak hanya berdasarkan satu keluhan. Mesin kendaraan tidak membaca pikiran, dan AI juga belum mendapatkan gelar mekanik hanya karena bisa menghasilkan paragraf yang meyakinkan.
+BAGIAN I. ARSITEKTUR SISTEM
+1. Gambaran arsitektur utama
+Aplikasi dibangun menggunakan pendekatan modular. Setiap bagian memiliki tanggung jawab sendiri supaya mudah dikembangkan, diperbaiki, dan ditingkatkan.
+#chatgpt-mermaid-_r_hd_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-_r_hd_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_hd_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_hd_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-_r_hd_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-_r_hd_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-_r_hd_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-_r_hd_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-_r_hd_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-_r_hd_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-_r_hd_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-_r_hd_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_hd_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_hd_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-_r_hd_ p{margin:0;}#chatgpt-mermaid-_r_hd_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_hd_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-_r_hd_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_hd_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-_r_hd_ .label text,#chatgpt-mermaid-_r_hd_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_hd_ .node rect,#chatgpt-mermaid-_r_hd_ .node circle,#chatgpt-mermaid-_r_hd_ .node ellipse,#chatgpt-mermaid-_r_hd_ .node polygon,#chatgpt-mermaid-_r_hd_ .node path{fill:rgb(17, 40, 19);stroke:rgb(58, 132, 63);stroke-width:1px;}#chatgpt-mermaid-_r_hd_ .rough-node .label text,#chatgpt-mermaid-_r_hd_ .node .label text,#chatgpt-mermaid-_r_hd_ .image-shape .label,#chatgpt-mermaid-_r_hd_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-_r_hd_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-_r_hd_ .rough-node .label,#chatgpt-mermaid-_r_hd_ .node .label,#chatgpt-mermaid-_r_hd_ .image-shape .label,#chatgpt-mermaid-_r_hd_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-_r_hd_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-_r_hd_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_hd_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-_r_hd_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-_r_hd_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-_r_hd_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-_r_hd_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-_r_hd_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-_r_hd_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-_r_hd_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-_r_hd_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-_r_hd_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_hd_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-_r_hd_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-_r_hd_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-_r_hd_ .icon-shape,#chatgpt-mermaid-_r_hd_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-_r_hd_ .icon-shape p,#chatgpt-mermaid-_r_hd_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-_r_hd_ .icon-shape .label rect,#chatgpt-mermaid-_r_hd_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-_r_hd_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-_r_hd_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-_r_hd_ .node .neo-node{stroke:rgb(58, 132, 63);}#chatgpt-mermaid-_r_hd_ [data-look="neo"].node rect,#chatgpt-mermaid-_r_hd_ [data-look="neo"].cluster rect,#chatgpt-mermaid-_r_hd_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-_r_hd_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_hd_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-_r_hd_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-_r_hd_-gradient);stroke-width:1px;}#chatgpt-mermaid-_r_hd_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_hd_ [data-look="neo"].node .neo-line path{stroke:rgb(58, 132, 63);filter:none;}#chatgpt-mermaid-_r_hd_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-_r_hd_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_hd_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-_r_hd_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-_r_hd_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_hd_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-_r_hd_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_hd_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(140, 223, 173);}#chatgpt-mermaid-_r_hd_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(140, 223, 173);}#chatgpt-mermaid-_r_hd_ .node tspan[font-weight="normal"],#chatgpt-mermaid-_r_hd_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-_r_hd_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(2, 28, 12);stroke:rgb(26, 75, 45);stroke-width:1px;}#chatgpt-mermaid-_r_hd_ .node rect,#chatgpt-mermaid-_r_hd_ .node circle,#chatgpt-mermaid-_r_hd_ .node ellipse,#chatgpt-mermaid-_r_hd_ .node polygon,#chatgpt-mermaid-_r_hd_ .node path{fill:rgb(0, 55, 22);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-_r_hd_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-_r_hd_ .mermaid-decision .label-container{fill:rgb(2, 28, 12);stroke:rgb(26, 75, 45);stroke-dasharray:2,2;}#chatgpt-mermaid-_r_hd_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-_r_hd_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_hd_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}Pengguna / MekanikWeb / Mobile-First UIBackend API GatewayAuthentication & RolesVehicle IdentificationDiagnostic OrchestratorVehicle DatabaseExternal Data SearchSource ValidationSymptom InterpreterTechnical Knowledge RetrievalTechnical Knowledge BaseRAG Context BuilderMultimodal AI EngineImage / Voice UploadSafety & Output ValidatorStructured DiagnosisDiagnosis HistoryVisual Asset ResolverVerified Technical ImageAI Concept Illustration
+Arsitektur tersebut memisahkan tujuh mesin utama.
+Mesin	Tanggung jawab
+Vehicle Intelligence	Mengidentifikasi merek, model, dan varian motor
+External Data Discovery	Mencari referensi kendaraan di luar database
+Knowledge Base	Menyimpan informasi teknis dan referensi
+AI Diagnostic Engine	Menganalisis keluhan dan kemungkinan penyebab
+Visual Intelligence	Mencari atau membuat ilustrasi
+Repair Assistant	Membuat panduan pemeriksaan dan perbaikan
+Safety Validator	Memastikan rekomendasi tidak membahayakan pengguna
+2. Rekomendasi teknologi
+Ini merupakan baseline teknologi yang saya rekomendasikan, bukan keputusan untuk mengganti teknologi proyek yang mungkin sudah ada.
+Lapisan	Teknologi
+Frontend	Next.js + React + TypeScript
+UI	Tailwind CSS + komponen aksesibel
+Backend	Next.js Route Handlers
+Database	PostgreSQL
+Database service	Supabase
+Authentication	Supabase Auth
+File storage	Supabase Storage
+Semantic search	pgvector
+AI orchestration	OpenAI Responses API
+Image understanding	Multimodal Vision
+Image generation	Image generation API
+External search	Web Search / Search Provider
+Validation	Zod + JSON Schema
+Testing	Vitest + Playwright
+Beberapa dokumentasi implementasi:
+- Next.js Route Handlers untuk backend API.
+- OpenAI Responses API untuk orkestrasi AI.
+- Structured Outputs untuk memastikan bentuk keluaran diagnosis konsisten.
+- Vision API untuk menganalisis foto kendaraan.
+- Supabase pgvector untuk pencarian dokumen berdasarkan kemiripan semantik.
+- Supabase Row Level Security untuk perlindungan akses data.
+Responses API mendukung input multimodal, pencarian web, file search, dan function calling. Untuk proyek baru, pendekatan ini memberi fondasi yang lebih fleksibel daripada membangun kumpulan prompt yang tidak saling terhubung. OpenAI API+1
+
+3. Arsitektur hybrid database dan pencarian eksternal
+Ini bagian yang sangat penting.
+
+Saya tidak menyarankan aplikasi melakukan pencarian internet setiap kali pengguna memasukkan merek motor. Selain boros, hasil pencarian bisa berbeda-beda, informasinya bisa bertentangan, dan gambar yang ditemukan belum tentu sesuai varian kendaraan.
+
+Gunakan mekanisme berikut:
+#chatgpt-mermaid-_r_i4_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-_r_i4_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_i4_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_i4_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-_r_i4_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-_r_i4_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-_r_i4_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-_r_i4_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-_r_i4_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-_r_i4_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-_r_i4_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-_r_i4_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_i4_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_i4_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-_r_i4_ p{margin:0;}#chatgpt-mermaid-_r_i4_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_i4_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-_r_i4_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_i4_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-_r_i4_ .label text,#chatgpt-mermaid-_r_i4_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_i4_ .node rect,#chatgpt-mermaid-_r_i4_ .node circle,#chatgpt-mermaid-_r_i4_ .node ellipse,#chatgpt-mermaid-_r_i4_ .node polygon,#chatgpt-mermaid-_r_i4_ .node path{fill:rgb(17, 40, 19);stroke:rgb(58, 132, 63);stroke-width:1px;}#chatgpt-mermaid-_r_i4_ .rough-node .label text,#chatgpt-mermaid-_r_i4_ .node .label text,#chatgpt-mermaid-_r_i4_ .image-shape .label,#chatgpt-mermaid-_r_i4_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-_r_i4_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-_r_i4_ .rough-node .label,#chatgpt-mermaid-_r_i4_ .node .label,#chatgpt-mermaid-_r_i4_ .image-shape .label,#chatgpt-mermaid-_r_i4_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-_r_i4_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-_r_i4_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_i4_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-_r_i4_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-_r_i4_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-_r_i4_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-_r_i4_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-_r_i4_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-_r_i4_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-_r_i4_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-_r_i4_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-_r_i4_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_i4_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-_r_i4_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-_r_i4_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-_r_i4_ .icon-shape,#chatgpt-mermaid-_r_i4_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-_r_i4_ .icon-shape p,#chatgpt-mermaid-_r_i4_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-_r_i4_ .icon-shape .label rect,#chatgpt-mermaid-_r_i4_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-_r_i4_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-_r_i4_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-_r_i4_ .node .neo-node{stroke:rgb(58, 132, 63);}#chatgpt-mermaid-_r_i4_ [data-look="neo"].node rect,#chatgpt-mermaid-_r_i4_ [data-look="neo"].cluster rect,#chatgpt-mermaid-_r_i4_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-_r_i4_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_i4_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-_r_i4_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-_r_i4_-gradient);stroke-width:1px;}#chatgpt-mermaid-_r_i4_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_i4_ [data-look="neo"].node .neo-line path{stroke:rgb(58, 132, 63);filter:none;}#chatgpt-mermaid-_r_i4_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-_r_i4_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_i4_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-_r_i4_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-_r_i4_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_i4_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-_r_i4_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_i4_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(140, 223, 173);}#chatgpt-mermaid-_r_i4_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(140, 223, 173);}#chatgpt-mermaid-_r_i4_ .node tspan[font-weight="normal"],#chatgpt-mermaid-_r_i4_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-_r_i4_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(2, 28, 12);stroke:rgb(26, 75, 45);stroke-width:1px;}#chatgpt-mermaid-_r_i4_ .node rect,#chatgpt-mermaid-_r_i4_ .node circle,#chatgpt-mermaid-_r_i4_ .node ellipse,#chatgpt-mermaid-_r_i4_ .node polygon,#chatgpt-mermaid-_r_i4_ .node path{fill:rgb(0, 55, 22);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-_r_i4_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-_r_i4_ .mermaid-decision .label-container{fill:rgb(2, 28, 12);stroke:rgb(26, 75, 45);stroke-dasharray:2,2;}#chatgpt-mermaid-_r_i4_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-_r_i4_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_i4_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}Input Merk, Model, TahunNormalisasi IdentitasDatabase InternalAmbil Spesifikasi TervalidasiExternal SearchKumpulkan ReferensiValidasi SumberSumber Memadai?Ekstraksi DataMinta Klarifikasi / TandaiBelum TerverifikasiNormalisasi dan RekonsiliasiSimpan sebagai Kandidat DataVerifikasi / PersetujuanTampilkan Identitas danSpesifikasi MotorDitemukan dan cocokTidak ditemukanYaTidak
+Prioritas sumber data
+Prioritas	Sumber	Perlakuan
+1	Database internal tervalidasi	Langsung digunakan
+2	Manual servis resmi	Sumber teknis utama
+3	Katalog suku cadang resmi	Referensi komponen
+4	Website produsen	Referensi spesifikasi
+5	Sumber teknis terpercaya	Pembanding
+6	Forum dan komunitas	Petunjuk tambahan, bukan fakta final
+Setiap informasi yang berasal dari sumber eksternal wajib menyimpan:
+- Nama sumber.
+- URL atau identitas dokumen.
+- Tanggal publikasi jika tersedia.
+- Waktu pengambilan.
+- Model dan varian yang berlaku.
+- Tingkat kepercayaan sumber.
+- Status verifikasi.
+- Hak penggunaan atau lisensinya.
+- Versi atau hash dokumen jika memungkinkan.
+Aturan penting: hasil pencarian eksternal tidak otomatis menjadi fakta database. Sistem harus memisahkan kandidat data, data terverifikasi, dan informasi yang belum terkonfirmasi.
+BAGIAN II. RANCANGAN DATABASE
+4. Struktur database kendaraan
+Database harus mendukung banyak produsen dan banyak varian.
+
+Jangan membuat tabel khusus Honda, tabel khusus Yamaha, dan seterusnya. Struktur tersebut akan merepotkan ketika aplikasi berkembang.
+#chatgpt-mermaid-_r_i5_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-_r_i5_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_i5_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_i5_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-_r_i5_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-_r_i5_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-_r_i5_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-_r_i5_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-_r_i5_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-_r_i5_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-_r_i5_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-_r_i5_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_i5_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_i5_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-_r_i5_ p{margin:0;}#chatgpt-mermaid-_r_i5_ .entityBox{fill:rgb(17, 40, 19);stroke:rgb(58, 132, 63);}#chatgpt-mermaid-_r_i5_ .relationshipLabelBox{fill:rgb(48, 48, 48);opacity:0.7;background-color:rgb(48, 48, 48);}#chatgpt-mermaid-_r_i5_ .relationshipLabelBox rect{opacity:0.5;}#chatgpt-mermaid-_r_i5_ .labelBkg{background-color:rgba(48, 48, 48, 0.5);}#chatgpt-mermaid-_r_i5_ .edgeLabel{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-_r_i5_ .edgeLabel .label rect{fill:rgb(0, 0, 0);}#chatgpt-mermaid-_r_i5_ .edgeLabel .label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-_r_i5_ .edgeLabel .label{fill:rgb(58, 132, 63);font-size:14px;}#chatgpt-mermaid-_r_i5_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_i5_ .edge-pattern-dashed{stroke-dasharray:8,8;}#chatgpt-mermaid-_r_i5_ .node rect,#chatgpt-mermaid-_r_i5_ .node circle,#chatgpt-mermaid-_r_i5_ .node ellipse,#chatgpt-mermaid-_r_i5_ .node polygon{fill:rgb(17, 40, 19);stroke:rgb(58, 132, 63);stroke-width:1px;}#chatgpt-mermaid-_r_i5_ .relationshipLine{stroke:rgb(175, 175, 175);stroke-width:1px;fill:none;}#chatgpt-mermaid-_r_i5_ .marker{fill:none!important;stroke:rgb(175, 175, 175)!important;stroke-width:1;}#chatgpt-mermaid-_r_i5_ [data-look=neo].labelBkg{background-color:rgba(48, 48, 48, 0.5);}#chatgpt-mermaid-_r_i5_ .node .neo-node{stroke:rgb(58, 132, 63);}#chatgpt-mermaid-_r_i5_ [data-look="neo"].node rect,#chatgpt-mermaid-_r_i5_ [data-look="neo"].cluster rect,#chatgpt-mermaid-_r_i5_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-_r_i5_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_i5_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-_r_i5_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-_r_i5_-gradient);stroke-width:1px;}#chatgpt-mermaid-_r_i5_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_i5_ [data-look="neo"].node .neo-line path{stroke:rgb(58, 132, 63);filter:none;}#chatgpt-mermaid-_r_i5_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-_r_i5_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_i5_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-_r_i5_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-_r_i5_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_i5_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-_r_i5_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_i5_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}MOTOR_BRANDSuuididPKstringnamestringcountryMOTOR_MODELSuuididPKuuidbrand_idFKstringmodel_namestringmodel_codeMOTOR_VARIANTSuuididPKuuidmodel_idFKintegeryear_startintegeryear_endstringengine_codestringmarketMOTOR_SPECSuuididPKuuidvariant_idFKjsonbspecificationsCOMPONENT_FITSuuididPKuuidcomponent_idFKuuidvariant_idFKMOTOR_COMPONENTSuuididPKstringcomponent_namestringcategorytextdescriptionCOMPONENT_VISUALSuuididPKuuidcomponent_idFKstringasset_typestringstorage_pathVEHICLE_SOURCESownshasdefinesusesfitsillustrated_byreferenced_by
+Tabel inti kendaraan
+Nama tabel	Isi
+motor_brands	Honda, Yamaha, Suzuki, Kawasaki, Vespa, dan lainnya
+motor_models	Vario, Beat, NMAX, Aerox, Scoopy, dan lainnya
+motor_variants	Generasi, tipe, tahun, pasar, kode mesin
+motor_specifications	Spesifikasi mesin dan kendaraan
+motor_components	Komponen kendaraan
+component_fits	Kesesuaian komponen terhadap varian
+component_visuals	Foto dan diagram komponen
+vehicle_sources	Asal dan status verifikasi informasi
+Spesifikasi kendaraan yang perlu didukung
+Jangan hanya menyimpan nama dan kapasitas mesin.
+
+Minimal mencakup:
+- Kapasitas mesin.
+- Jumlah silinder.
+- Jenis bahan bakar.
+- Sistem karburator atau injeksi.
+- Sistem pendinginan.
+- Sistem pengapian.
+- Jenis transmisi.
+- Tipe rangka.
+- Sistem rem.
+- Sistem ABS/CBS jika tersedia.
+- Kode mesin.
+- Tahun dan generasi.
+- Kode atau varian pasar Indonesia.
+Perbedaan tahun, generasi, dan varian harus diperhatikan karena nama model yang sama bisa menggunakan komponen atau spesifikasi berbeda.
+5. Struktur database diagnosis
+Nama tabel	Isi
+motor_symptoms	Master gejala kerusakan
+symptom_questions	Pertanyaan lanjutan untuk diagnosis
+failure_causes	Kemungkinan penyebab
+diagnostic_rules	Relasi gejala dan penyebab
+repair_procedures	Prosedur pemeriksaan dan perbaikan
+repair_steps	Langkah perbaikan
+diagnostic_sources	Referensi teknis diagnosis
+diagnostic_compatibility	Kesesuaian diagnosis dengan model motor
+Contoh relasi:
+#chatgpt-mermaid-_r_ii_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-_r_ii_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_ii_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_ii_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-_r_ii_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-_r_ii_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-_r_ii_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-_r_ii_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-_r_ii_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-_r_ii_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-_r_ii_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-_r_ii_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_ii_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_ii_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-_r_ii_ p{margin:0;}#chatgpt-mermaid-_r_ii_ .entityBox{fill:rgb(17, 40, 19);stroke:rgb(58, 132, 63);}#chatgpt-mermaid-_r_ii_ .relationshipLabelBox{fill:rgb(48, 48, 48);opacity:0.7;background-color:rgb(48, 48, 48);}#chatgpt-mermaid-_r_ii_ .relationshipLabelBox rect{opacity:0.5;}#chatgpt-mermaid-_r_ii_ .labelBkg{background-color:rgba(48, 48, 48, 0.5);}#chatgpt-mermaid-_r_ii_ .edgeLabel{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-_r_ii_ .edgeLabel .label rect{fill:rgb(0, 0, 0);}#chatgpt-mermaid-_r_ii_ .edgeLabel .label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-_r_ii_ .edgeLabel .label{fill:rgb(58, 132, 63);font-size:14px;}#chatgpt-mermaid-_r_ii_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_ii_ .edge-pattern-dashed{stroke-dasharray:8,8;}#chatgpt-mermaid-_r_ii_ .node rect,#chatgpt-mermaid-_r_ii_ .node circle,#chatgpt-mermaid-_r_ii_ .node ellipse,#chatgpt-mermaid-_r_ii_ .node polygon{fill:rgb(17, 40, 19);stroke:rgb(58, 132, 63);stroke-width:1px;}#chatgpt-mermaid-_r_ii_ .relationshipLine{stroke:rgb(175, 175, 175);stroke-width:1px;fill:none;}#chatgpt-mermaid-_r_ii_ .marker{fill:none!important;stroke:rgb(175, 175, 175)!important;stroke-width:1;}#chatgpt-mermaid-_r_ii_ [data-look=neo].labelBkg{background-color:rgba(48, 48, 48, 0.5);}#chatgpt-mermaid-_r_ii_ .node .neo-node{stroke:rgb(58, 132, 63);}#chatgpt-mermaid-_r_ii_ [data-look="neo"].node rect,#chatgpt-mermaid-_r_ii_ [data-look="neo"].cluster rect,#chatgpt-mermaid-_r_ii_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-_r_ii_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_ii_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-_r_ii_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-_r_ii_-gradient);stroke-width:1px;}#chatgpt-mermaid-_r_ii_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_ii_ [data-look="neo"].node .neo-line path{stroke:rgb(58, 132, 63);filter:none;}#chatgpt-mermaid-_r_ii_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-_r_ii_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_ii_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-_r_ii_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-_r_ii_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_ii_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-_r_ii_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_ii_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}MOTOR_SYMPTOMSDIAGNOSTIC_RULESFAILURE_CAUSESREPAIR_PROCEDURESREPAIR_STEPSDIAGNOSTIC_SOURCESindicatesexplainsresolved_bycontainssupported_by
+Contoh data gejala:
+Kode	Gejala
+SYM-001	Mesin sulit dihidupkan
+SYM-002	Mesin brebet
+SYM-003	Tarikan berat
+SYM-004	Mesin cepat panas
+SYM-005	Mesin mati mendadak
+SYM-006	Keluar asap berlebihan
+SYM-007	Suara mesin kasar
+SYM-008	Konsumsi bahan bakar boros
+SYM-009	Getaran berlebihan
+SYM-010	Sistem starter tidak berfungsi
+Setiap gejala nantinya mempunyai pertanyaan lanjutan, bukan langsung diarahkan ke satu penyebab.
+6. Struktur diagnosis dan riwayat pengguna
+Nama tabel	Fungsi
+profiles	Profil pengguna
+user_vehicles	Kendaraan milik pengguna
+diagnosis_sessions	Sesi konsultasi
+session_symptoms	Gejala yang dimasukkan
+session_answers	Jawaban pertanyaan AI
+session_attachments	Foto, video, atau suara
+diagnosis_runs	Versi proses analisis AI
+diagnosis_hypotheses	Daftar kemungkinan kerusakan
+diagnostic_tests	Pemeriksaan yang disarankan dan hasilnya
+repair_records	Tindakan perbaikan nyata
+diagnosis_feedback	Hasil dan umpan balik pengguna
+audit_logs	Jejak aktivitas penting
+Satu sesi bisa menghasilkan lebih dari satu diagnosis atau hipotesis. Jangan menimpa diagnosis sebelumnya ketika pengguna memberikan informasi tambahan. Simpan setiap versi supaya perubahan analisis bisa dilacak.
+7. Struktur knowledge base AI
+Untuk referensi teknis, buat sistem dokumen yang terpisah dari database kendaraan.
+Tabel	Isi
+knowledge_documents	Dokumen manual servis, panduan, katalog
+knowledge_chunks	Potongan dokumen
+knowledge_embeddings	Embedding untuk pencarian semantik
+knowledge_applicability	Model/varian yang berlaku
+knowledge_reviews	Proses verifikasi dokumen
+Contoh alur:
+
+Manual servis → ekstraksi teks → pemecahan dokumen → metadata kendaraan → embedding → penyimpanan → pencarian ketika diagnosis.
+
+Supabase menyediakan dukungan pgvector untuk menyimpan dan mencari embedding di PostgreSQL. Supabase Docs
+
+
+Penting: pencarian semantik saja tidak cukup. Hasil retrieval harus difilter dengan kecocokan tahun, model, varian, kode mesin, dan relevansi sumber. Manual motor yang mirip namanya belum tentu berlaku untuk motor yang sedang diperiksa.
+BAGIAN III. AI DIAGNOSTIC ENGINE
+8. Alur kerja kecerdasan buatan
+Inilah inti produk.
+
+AI tidak hanya menerima input lalu menjawab. Sistem harus mempunyai tahapan analisis yang terkontrol.
+#chatgpt-mermaid-_r_it_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-_r_it_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_it_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_it_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-_r_it_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-_r_it_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-_r_it_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-_r_it_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-_r_it_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-_r_it_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-_r_it_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-_r_it_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_it_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_it_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-_r_it_ p{margin:0;}#chatgpt-mermaid-_r_it_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_it_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-_r_it_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_it_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-_r_it_ .label text,#chatgpt-mermaid-_r_it_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_it_ .node rect,#chatgpt-mermaid-_r_it_ .node circle,#chatgpt-mermaid-_r_it_ .node ellipse,#chatgpt-mermaid-_r_it_ .node polygon,#chatgpt-mermaid-_r_it_ .node path{fill:rgb(17, 40, 19);stroke:rgb(58, 132, 63);stroke-width:1px;}#chatgpt-mermaid-_r_it_ .rough-node .label text,#chatgpt-mermaid-_r_it_ .node .label text,#chatgpt-mermaid-_r_it_ .image-shape .label,#chatgpt-mermaid-_r_it_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-_r_it_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-_r_it_ .rough-node .label,#chatgpt-mermaid-_r_it_ .node .label,#chatgpt-mermaid-_r_it_ .image-shape .label,#chatgpt-mermaid-_r_it_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-_r_it_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-_r_it_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_it_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-_r_it_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-_r_it_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-_r_it_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-_r_it_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-_r_it_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-_r_it_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-_r_it_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-_r_it_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-_r_it_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_it_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-_r_it_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-_r_it_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-_r_it_ .icon-shape,#chatgpt-mermaid-_r_it_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-_r_it_ .icon-shape p,#chatgpt-mermaid-_r_it_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-_r_it_ .icon-shape .label rect,#chatgpt-mermaid-_r_it_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-_r_it_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-_r_it_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-_r_it_ .node .neo-node{stroke:rgb(58, 132, 63);}#chatgpt-mermaid-_r_it_ [data-look="neo"].node rect,#chatgpt-mermaid-_r_it_ [data-look="neo"].cluster rect,#chatgpt-mermaid-_r_it_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-_r_it_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_it_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-_r_it_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-_r_it_-gradient);stroke-width:1px;}#chatgpt-mermaid-_r_it_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_it_ [data-look="neo"].node .neo-line path{stroke:rgb(58, 132, 63);filter:none;}#chatgpt-mermaid-_r_it_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-_r_it_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_it_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-_r_it_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-_r_it_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_it_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-_r_it_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_it_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(140, 223, 173);}#chatgpt-mermaid-_r_it_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(140, 223, 173);}#chatgpt-mermaid-_r_it_ .node tspan[font-weight="normal"],#chatgpt-mermaid-_r_it_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-_r_it_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(2, 28, 12);stroke:rgb(26, 75, 45);stroke-width:1px;}#chatgpt-mermaid-_r_it_ .node rect,#chatgpt-mermaid-_r_it_ .node circle,#chatgpt-mermaid-_r_it_ .node ellipse,#chatgpt-mermaid-_r_it_ .node polygon,#chatgpt-mermaid-_r_it_ .node path{fill:rgb(0, 55, 22);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-_r_it_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-_r_it_ .mermaid-decision .label-container{fill:rgb(2, 28, 12);stroke:rgb(26, 75, 45);stroke-dasharray:2,2;}#chatgpt-mermaid-_r_it_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-_r_it_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_it_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}Pengguna Input KeluhanSymptom InterpreterIdentifikasi Informasi yangKurangPerlu Pertanyaan Lanjutan?AI Follow-up InterviewSafety ScreeningKnowledge RetrievalVehicle-Specific ContextDifferential DiagnosisEvidence and Conflict CheckInformasi Memadai?Structured DiagnosisSafety ValidatorRepair GuidanceVisual Asset ResolverFinal Diagnosis UIUser / Mechanic FeedbackFollow-up DiagnosisYaTidakTidakYa
+Tahap 1. Memahami keluhan
+Contoh input:
+Motor saya hidup normal, tetapi ketika digas terasa brebet. Kadang tenaga hilang saat jalan menanjak.
+
+AI mengubahnya menjadi data terstruktur:
+{
+  "symptoms": [
+    "engine_misfire_or_bogging",
+    "power_loss_under_load"
+  ],
+  "conditions": [
+    "under_acceleration",
+    "uphill_load"
+  ],
+  "duration": "unknown",
+  "severity": "unknown",
+  "vehicle_state": "engine_runs"
+}
+Istilah internal tidak harus sama dengan bahasa pengguna. Pengguna tetap menggunakan bahasa sehari-hari.
+Tahap 2. Pertanyaan lanjutan
+AI harus dapat bertanya secara dinamis.
+
+Contoh:
+1. Apakah brebet terjadi saat mesin dingin atau sudah panas?
+2. Apakah terjadi pada semua kecepatan?
+3. Apakah lampu indikator mesin menyala?
+4. Kapan terakhir kali busi dan filter udara diperiksa?
+5. Apakah sebelumnya ada pekerjaan servis atau penggantian komponen?
+Pertanyaan harus disesuaikan dengan informasi yang sudah diberikan. Jangan mengulang pertanyaan yang telah dijawab.
+Tahap 3. Analisis beberapa kemungkinan
+Contoh hasil analisis:
+Kemungkinan	Bukti yang dicari
+Gangguan suplai bahan bakar	Tekanan bahan bakar, injektor
+Gangguan pengapian	Kondisi busi, koil
+Gangguan udara masuk	Filter dan saluran udara
+Gangguan sensor/injeksi	Kode kesalahan dan pembacaan sensor
+AI wajib menyajikan bukti pendukung, bukti yang bertentangan, dan pemeriksaan untuk membedakan kemungkinan tersebut.
+
+Jangan menampilkan angka probabilitas seperti 92% apabila angka itu tidak dihasilkan dari model diagnostik terkalibrasi dengan data yang memadai.
+
+Gunakan klasifikasi:
+- Kemungkinan kuat.
+- Kemungkinan sedang.
+- Kemungkinan rendah.
+- Belum dapat ditentukan.
+Setiap kategori harus memiliki alasan yang bisa dibaca pengguna.
+Tahap 4. Analisis dan penentuan tindakan
+AI membuat hasil diagnosis dalam format terstruktur.
+
+Contoh kontrak keluarannya:
+{
+  "vehicle_match": {
+    "status": "verified",
+    "variant_id": "vehicle-variant-id"
+  },
+  "safety": {
+    "level": "caution",
+    "ride_recommendation": "inspect_before_extended_use"
+  },
+  "summary": "Mesin mengalami brebet saat akselerasi.",
+  "hypotheses": [
+    {
+      "component": "fuel_system",
+      "likelihood": "medium",
+      "evidence_for": [],
+      "evidence_against": [],
+      "checks": [],
+      "sources": []
+    }
+  ],
+  "visuals": [],
+  "repair_guidance": [],
+  "unresolved_questions": []
+}
+Struktur ini wajib divalidasi oleh backend. Model yang menghasilkan JSON valid belum tentu menghasilkan diagnosis yang benar. Dokumentasi Structured Outputs juga menekankan bahwa validasi aturan bisnis, error, refusal, serta respons yang tidak lengkap tetap menjadi tanggung jawab aplikasi. OpenAI API+1
+
+BAGIAN IV. VISUAL DIAGNOSIS ENGINE
+9. Dua jenis visual yang harus dibedakan
+Keputusan menggunakan visual teknis dan ilustrasi AI adalah pilihan bagus, tetapi implementasinya harus memiliki standar yang ketat.
+A. Verified Technical Visual
+Referensi teknis
+11
+Menampilkan:
+- Diagram komponen asli.
+- Foto komponen sebenarnya.
+- Exploded view.
+- Posisi komponen pada kendaraan.
+- Nomor komponen jika tersedia.
+Sumber: manual servis, katalog suku cadang, database gambar yang berlisensi, dan dokumentasi teknis.
+B. AI Generated Visual
+Ilustrasi konseptual
+12
+Menampilkan:
+- Ilustrasi cara kerja komponen.
+- Penjelasan mekanisme kerusakan.
+- Visual perbandingan kondisi normal dan bermasalah.
+- Simulasi aliran udara, bahan bakar, atau sistem mekanis.
+- Ilustrasi edukasi langkah pemeriksaan.
+Semua gambar generatif diberi label bahwa gambar tersebut merupakan ilustrasi, bukan dokumentasi asli kendaraan.
+Sistem pemilihan visual
+Gunakan urutan ini:
+1. Cari diagram yang sesuai dengan model dan varian kendaraan.
+2. Cari gambar komponen dari database.
+3. Periksa kesesuaian nomor part dan bentuk komponen.
+4. Jika visual yang tepat tidak tersedia, cari ilustrasi konseptual yang relevan.
+5. Jika ilustrasi AI digunakan, beri label dengan jelas.
+6. Jangan menggambar ulang posisi komponen secara seolah-olah akurat untuk model tertentu tanpa referensi yang memadai.
+Fitur visual interaktif
+Saya merekomendasikan fitur Tap to Identify.
+mectips.com
+Pengguna mengetuk gambar komponen. Aplikasi kemudian menampilkan:
+- Nama komponen.
+- Fungsi.
+- Lokasi.
+- Gejala kerusakan.
+- Cara pemeriksaan.
+- Referensi visual.
+- Alternatif komponen yang kompatibel.
+Untuk foto yang diunggah pengguna, AI bisa mengidentifikasi objek dan memberi anotasi indikatif. Namun anotasi tersebut tidak boleh otomatis dianggap sebagai hasil pengukuran atau bukti kerusakan internal. Vision AI bisa menganalisis gambar, tetapi kemampuan visualnya tetap memiliki batas. OpenAI API+1
+
+BAGIAN V. REPAIR ASSISTANT
+10. Sistem panduan perbaikan
+Setelah diagnosis, pengguna tidak boleh dibiarkan dengan kalimat seperti "segera periksa sistem bahan bakar".
+
+Aplikasi harus menjelaskan apa yang harus diperiksa, bagaimana memeriksanya, dan kapan pemeriksaan itu harus diserahkan kepada teknisi.
+
+Setiap panduan perbaikan harus menggunakan format berikut.
+PANDUAN PEMERIKSAAN KOMPONEN
+Contoh edukasi
+kapanlagi.com
+Komponen: Busi
+
+Tujuan: Memeriksa kemungkinan masalah pada sistem pengapian.
+
+Peralatan:
+- Kunci busi yang sesuai.
+- Alat inspeksi busi.
+- Sarung tangan kerja.
+- Manual servis kendaraan.
+Langkah pemeriksaan:
+1. Matikan kendaraan dan pastikan mesin cukup dingin.
+2. Ikuti prosedur pelepasan busi sesuai manual.
+3. Periksa kondisi elektroda.
+4. Periksa kerusakan fisik dan kontaminasi.
+5. Cocokkan kondisi dan spesifikasi busi dengan dokumentasi teknis.
+6. Catat temuan sebelum menentukan tindakan.
+Kemungkinan tindakan:
+- Membersihkan jika sesuai prosedur.
+- Mengganti apabila memenuhi kriteria penggantian.
+- Memeriksa sistem pengapian lebih lanjut bila diperlukan.
+Informasi tambahan
+Tingkat kesulitan
+
+Pemula dengan panduan
+Estimasi biaya
+
+Berdasarkan harga lokal
+Referensi
+
+Manual servis sesuai varian
+Informasi wajib pada setiap panduan
+Informasi	Keterangan
+Nama pekerjaan	Tindakan yang dilakukan
+Tujuan	Mengapa pemeriksaan dilakukan
+Peralatan	Alat yang diperlukan
+Tingkat kesulitan	Pemula, menengah, profesional
+Prosedur	Langkah demi langkah
+Spesifikasi	Nilai teknis dari sumber terverifikasi
+Risiko	Bahaya pekerjaan
+Estimasi waktu	Jika ada data pendukung
+Estimasi biaya	Dengan lokasi dan tanggal harga
+Referensi	Dokumen yang mendukung
+Batas keselamatan yang tidak boleh dilanggar:
+
+AI tidak boleh mengarang nilai torsi, celah klep, tekanan bahan bakar, tegangan kelistrikan, atau spesifikasi komponen. Semua angka teknis tersebut harus memiliki sumber yang berlaku untuk model dan varian kendaraan.
+
+Pekerjaan terkait rem, rangka, kemudi, sistem bahan bakar, komponen bertegangan tinggi, dan kegagalan mesin yang berpotensi membahayakan harus memiliki pemeriksaan keselamatan khusus dan eskalasi ke mekanik profesional ketika pengguna tidak memiliki kompetensi yang sesuai.
+11. Safety decision engine
+Saya menyarankan sistem tingkat bahaya:
+Tingkat	Kondisi	Respons
+Normal	Tidak ada indikasi bahaya	Lanjutkan pemeriksaan
+Caution	Gejala perlu diperiksa	Batasi penggunaan sesuai kondisi
+Warning	Berpotensi mengganggu keselamatan	Hentikan penggunaan sampai diperiksa
+Critical	Potensi kegagalan keselamatan langsung	Matikan kendaraan dengan aman dan minta bantuan profesional
+Contoh kondisi kritis:
+- Kegagalan fungsi rem.
+- Kebocoran bahan bakar.
+- Asap atau indikasi kebakaran.
+- Kemudi tidak terkendali.
+- Roda atau rangka bermasalah.
+- Mesin mengalami panas berlebihan disertai indikasi kerusakan serius.
+Safety engine harus dijalankan sebelum rekomendasi perbaikan ditampilkan. Jangan membiarkan model AI mengabaikan kondisi bahaya hanya karena pengguna meminta cara memperbaiki sendiri.
+BAGIAN VI. UI/UX APLIKASI
+12. Struktur halaman
+Saya merekomendasikan desain mobile-first, karena aplikasi kemungkinan besar digunakan di bengkel, garasi, maupun saat pemilik kendaraan berada di luar rumah.
+Navigasi utama
+MotorAI
+MOTORCYCLE INTELLIGENCE PLATFORM
+Diagnosis AI
+
+Mulai pemeriksaan kendaraan
+Kendaraan
+
+Daftar motor pengguna
+Ensiklopedia
+
+Komponen dan kerusakan
+Riwayat
+
+Diagnosis dan servis
+PENGGUNAAN
+Mobile-first
+Home
+Diagnosis
+Panduan
+Profil
+Halaman 1. Dashboard
+obd24u.nl
+Komponen:
+- Tombol mulai diagnosis.
+- Kendaraan terakhir digunakan.
+- Riwayat diagnosis terakhir.
+- Status jadwal perawatan.
+- Akses ensiklopedia motor.
+- Pencarian cepat.
+Halaman 2. Identifikasi motor
+dribbble.com
+Input berurutan:
+1. Merek motor.
+2. Model.
+3. Tahun.
+4. Varian.
+5. Kapasitas mesin jika diperlukan.
+6. Pasar atau negara kendaraan.
+Fitur tambahan: pencarian otomatis, autocomplete, foto motor, dan konfirmasi varian.
+
+Jika ada beberapa model serupa, pengguna harus mengonfirmasi, bukan membiarkan AI menebak.
+Halaman 3. Input keluhan
+mykaarma.com
+Sediakan tiga metode:
+- Ketik keluhan.
+- Pilih gejala.
+- Ceritakan melalui suara.
+Tambahkan tombol foto/video komponen dan pilihan kondisi saat kerusakan terjadi.
+Halaman 4. AI interview
+devpost.com
+AI bertanya sesuai jawaban sebelumnya. Tampilkan progress pemeriksaan dan sediakan opsi "tidak tahu" agar pengguna tidak dipaksa memberikan jawaban yang tidak dimilikinya.
+Halaman 5. Hasil diagnosis
+support.mycarly.com
+Susunan hasil:
+1. Ringkasan keluhan.
+2. Status keselamatan.
+3. Kemungkinan penyebab.
+4. Bukti dan alasan.
+5. Visual komponen.
+6. Pemeriksaan yang diperlukan.
+7. Rekomendasi perbaikan.
+8. Referensi teknis.
+9. Tombol diagnosis lanjutan.
+Halaman 6. Panduan perbaikan
+au.haynes.com
+Sediakan langkah yang bisa ditandai selesai, gambar, video edukasi, alat, komponen, peringatan, dan hasil pemeriksaan.
+13. Dua mode pengalaman pengguna
+Karena targetnya pemilik motor sekaligus mekanik, buat satu mesin diagnosis dengan dua tingkat penyajian.
+Owner Mode
+Pemilik motor
+- Bahasa sederhana.
+- Pilihan gejala.
+- Visual mudah dipahami.
+- Pemeriksaan ringan.
+- Estimasi biaya.
+- Rekomendasi bengkel.
+Mechanic Mode
+Mekanik
+- Istilah teknis.
+- Diagnosis diferensial.
+- DTC dan data sensor.
+- Parameter pemeriksaan.
+- Spesifikasi manual.
+- Riwayat pekerjaan.
+Mode mekanik bisa menampilkan informasi lanjutan seperti:
+- Hasil pengukuran multimeter.
+- Pembacaan scanner injeksi.
+- Kode DTC.
+- Nilai tekanan.
+- Parameter sistem pengapian.
+- Hasil pemeriksaan kompresi.
+- Riwayat penggantian komponen.
+Tetapi fitur tersebut harus muncul hanya pada kendaraan dan sistem yang informasinya tersedia.
+BAGIAN VII. API DAN KEAMANAN
+14. Rancangan backend API
+Gunakan endpoint terpisah supaya setiap fungsi dapat diuji secara independen.
+Method	Endpoint	Fungsi
+POST	/api/vehicles/search	Cari identitas motor
+GET	/api/vehicles/:id	Ambil spesifikasi
+POST	/api/vehicles/discover	Cari data kendaraan eksternal
+POST	/api/diagnosis/sessions	Buat sesi diagnosis
+POST	/api/diagnosis/symptoms	Simpan keluhan
+POST	/api/diagnosis/questions	Buat pertanyaan lanjutan
+POST	/api/diagnosis/analyze	Jalankan analisis AI
+POST	/api/diagnosis/feedback	Simpan hasil pemeriksaan
+POST	/api/media/analyze	Analisis foto
+GET	/api/repairs/:id	Ambil prosedur perbaikan
+GET	/api/history	Ambil riwayat diagnosis
+Proses pencarian eksternal dan ekstraksi dokumen sebaiknya dapat dijalankan sebagai pekerjaan latar belakang. Supabase Queues menyediakan mekanisme antrean pekerjaan berbasis PostgreSQL yang dapat dipertimbangkan ketika proses impor data mulai meningkat. Supabase Knowledge Base
+
+15. Keamanan wajib
+Area	Persyaratan
+Authentication	Pengguna terautentikasi sesuai kebutuhan
+Authorization	Owner, mechanic, admin, reviewer
+RLS	Pemisahan data berdasarkan pemilik dan hak akses
+API key	Selalu berada di server
+Storage	Bucket privat untuk lampiran pengguna
+Upload	Validasi format, ukuran, dan tipe berkas
+Rate limit	Batasi pemanggilan AI
+Audit	Catat perubahan dan aktivitas penting
+Privacy	Persetujuan penggunaan foto, suara, dan data kendaraan
+Logging	Jangan mencatat secret atau data sensitif mentah
+Jangan menempatkan API key AI pada variabel NEXT_PUBLIC_. Next.js menjelaskan bahwa variabel berawalan tersebut akan diekspos ke bundle browser. Next.js
+
+
+Supabase RLS dan hak akses database harus digunakan bersama, bukan mengandalkan kebijakan aplikasi saja. Storage juga perlu memiliki kebijakan akses sesuai jenis file. Supabase Docs+1
+
+BAGIAN VIII. ROADMAP IMPLEMENTASI
+16. Tahapan pengembangan
+Saya membaginya menjadi delapan fase dengan gate yang jelas. Setiap fase menghasilkan sesuatu yang bisa dijalankan, bukan hanya dokumen audit.
+Development roadmap
+1. Fase 0 - Repository dan fondasi
+   
+   Inventarisasi proyek, teknologi, arsitektur, keamanan, dan lingkungan development.
+   Gate 0
+2. Fase 1 - Database kendaraan
+   
+   Implementasi merek, model, varian, spesifikasi, komponen, serta seed data terverifikasi.
+   Gate 1
+3. Fase 2 - External data discovery
+   
+   Integrasi pencarian eksternal, validasi sumber, ekstraksi, dan penyimpanan kandidat.
+   Gate 2
+4. Fase 3 - UI/UX dan symptom engine
+   
+   Dashboard, pemilihan kendaraan, input keluhan, upload, dan AI interview.
+   Gate 3
+5. Fase 4 - AI diagnostic engine
+   
+   Knowledge retrieval, diagnosis diferensial, structured output, dan safety engine.
+   Gate 4
+6. Fase 5 - Visual intelligence
+   
+   Foto referensi, diagram teknis, ilustrasi generatif, dan anotasi.
+   Gate 5
+7. Fase 6 - Repair assistant
+   
+   Panduan pemeriksaan, perbaikan, estimasi biaya, dan tindak lanjut.
+   Gate 6
+8. Fase 7 - Integrasi dan quality assurance
+   
+   Regression test, security test, AI evaluation, performance, dan penutupan seluruh gate.
+   Gate 7
+17. Kriteria kelulusan setiap fase
+Gate	Bukti kelulusan
+G0	Arsitektur dan baseline terdokumentasi
+G1	CRUD kendaraan dan pencarian varian berjalan
+G2	External search dan provenance teruji
+G3	Alur diagnosis lengkap berfungsi
+G4	Diagnosis terstruktur, bersumber, dan lolos evaluasi
+G5	Visual benar, berlabel, dan sesuai kendaraan
+G6	Panduan perbaikan aman dan bersumber
+G7	Seluruh regression, security, dan E2E test lulus
+Jangan menyatakan satu fase PASS hanya karena halamannya bisa dibuka. Misalnya, Gate 4 memerlukan bukti bahwa sistem tidak mengarang spesifikasi dan bisa membedakan kemungkinan kerusakan ketika gejalanya mirip.
+18. Dataset pengujian wajib
+Sebelum peluncuran, siapkan kumpulan kasus pengujian yang mencakup:
+Kasus	Yang diuji
+Motor terdaftar	Data dari database internal
+Motor tidak terdaftar	External discovery
+Model serupa	Disambiguasi varian
+Tahun berbeda	Ketepatan spesifikasi
+Gejala ambigu	Pertanyaan lanjutan
+Gejala ganda	Diagnosis diferensial
+Informasi minim	Kemampuan menahan kesimpulan
+Foto jelas	Identifikasi visual
+Foto buruk	Penanganan ketidakpastian
+Keluhan rem gagal	Safety escalation
+Sumber bertentangan	Konflik referensi
+AI tidak tersedia	Graceful degradation
+Pengguna mengoreksi jawaban	Revisi diagnosis
+Perbaikan gagal	Diagnosis lanjutan
+Metrik evaluasi AI minimal:
+- Akurasi identifikasi kendaraan.
+- Kesesuaian referensi teknis.
+- Kualitas diagnosis diferensial.
+- Ketepatan pertanyaan lanjutan.
+- Tingkat klaim tanpa sumber.
+- Tingkat kesalahan visual.
+- Deteksi kondisi berbahaya.
+- Tingkat keberhasilan penyelesaian sesi.
+Untuk diagnosis yang berisiko tinggi, utamakan tidak memberikan instruksi yang salah daripada memaksakan sistem memberikan jawaban lengkap.
+BAGIAN IX. MASTER EXECUTION DIRECTIVE
+Berikut bagian terpenting untuk proses pengembangan.
+
+Saya buat dalam bentuk instruksi induk untuk diberikan kepada AI coding agent atau developer yang akan mengerjakan proyek ini.
+
+Instruksi ini bukan sekadar meminta developer membuat UI. Targetnya adalah menyelesaikan produk dari fondasi hingga aplikasi dapat digunakan, diuji, dan diverifikasi.
+MASTER EXECUTION DIRECTIVE
+Ready to use
+MotorAI Development Master Plan
+End-to-end implementation · Engineering · AI · Database · UX · Security · QA
+
+Target akhir:
+
+Aplikasi diagnosis kerusakan sepeda motor berbasis AI yang mampu mencari data kendaraan, memahami keluhan, melakukan analisis teknis, menampilkan visual komponen, memberikan panduan perbaikan, dan menyimpan riwayat pemeriksaan.
+
+Aturan eksekusi:
+- Implementasi nyata, bukan audit saja.
+- Setiap kegagalan harus didiagnosis dan diperbaiki.
+- Setiap gate harus mempunyai bukti pengujian.
+- Tidak mengarang data teknis.
+- Tidak melemahkan keamanan.
+- Tidak menyentuh Production tanpa otorisasi Owner.
+10. Rekomendasi strategi produk
+Ada satu hal yang ingin saya tekankan sebelum proyek mulai dikerjakan.
+
+Jangan menjadikan banyaknya merek motor sebagai ukuran keberhasilan awal. Lebih baik menguasai beberapa model dengan dokumentasi yang benar daripada mendukung ratusan model dengan spesifikasi dan diagnosis yang belum teruji.
+
+Saya sarankan versi pertama dimulai dengan cakupan kendaraan yang terbatas, kemudian diperluas berdasarkan kualitas data.
+Rekomendasi MVP
+Prioritas awal
+3-5 keluarga model motor
+Fokus pada:
+- Data kendaraan yang lengkap.
+- Sistem injeksi dan pengapian.
+- Keluhan mesin umum.
+- Sistem CVT.
+- Sistem kelistrikan dasar.
+- Diagnosis dan panduan pemeriksaan.
+- Referensi visual yang sesuai.
+Setelah kualitas diagnosis teruji, perluas cakupan motor dan jenis kerusakan.
+11. Ukuran keberhasilan produk
+Saya akan menggunakan lima indikator utama:
+Indikator	Target produk
+Vehicle matching	Varian kendaraan teridentifikasi secara benar
+Diagnostic grounding	Klaim teknis memiliki sumber
+Diagnostic safety	Tidak melewatkan kondisi bahaya yang telah ditentukan
+Visual compatibility	Gambar sesuai kendaraan atau berlabel ilustrasi
+End-to-end completion	Alur diagnosis sampai follow-up bekerja
+Angka target kuantitatif harus ditetapkan setelah dataset evaluasi awal tersedia, bukan asal memilih persentase yang terlihat menarik dalam presentasi.
+Kesimpulan arsitektur
+Menurut saya, kekuatan terbesar aplikasi ini justru bukan pada kemampuan AI menjawab pertanyaan, tetapi pada keterhubungan antara empat hal:
+Knowledge
+
+Data kendaraan dan referensi teknis yang terverifikasi
+Intelligence
+
+AI yang mampu memahami gejala dan menganalisis kemungkinan penyebab
+Visualization
+
+Diagram teknis, foto asli, dan ilustrasi edukasi AI
+Action
+
+Pemeriksaan, penanganan, perbaikan, dan verifikasi hasil
+AI Motorcycle Diagnostic
+From vehicle identification to verified repair guidance.
+Saran saya untuk langkah pertama: gunakan master execution directive di atas untuk membangun fondasi repository, database kendaraan, dan mesin pencarian hybrid terlebih dahulu. Tiga komponen tersebut adalah fondasi yang menentukan kualitas seluruh fitur AI berikutnya.

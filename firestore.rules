@@ -1,0 +1,267 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Hardened Global Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // ---- Validation Blueprints (No existing()/diff() inside helpers) ----
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDiagnosticSession(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'motorName',
+          'brand',
+          'category',
+          'odometerKm',
+          'oilAgeKm',
+          'symptoms',
+          'milCode',
+          'topComponent',
+          'dateLabel',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'motorName',
+          'brand',
+          'category',
+          'odometerKm',
+          'oilAgeKm',
+          'symptoms',
+          'milCode',
+          'topComponent',
+          'dateLabel',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.motorName is string && data.motorName.size() >= 1 && data.motorName.size() <= 80
+        && data.brand is string && data.brand in ['universal', 'honda', 'yamaha']
+        && data.category is string && data.category in ['matic_injeksi', 'bebek_injeksi', 'sport_injeksi', 'karburator']
+        && data.odometerKm is number && data.odometerKm >= 0 && data.odometerKm <= 500000
+        && data.oilAgeKm is number && data.oilAgeKm >= 0 && data.oilAgeKm <= 50000
+        && data.symptoms is list && data.symptoms.size() <= 10
+        && (data.symptoms.size() == 0 || (data.symptoms[0] is string && data.symptoms[0].size() <= 80))
+        && data.milCode is string && data.milCode.size() <= 16
+        && data.topComponent is string && data.topComponent.size() >= 1 && data.topComponent.size() <= 80
+        && data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 32
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- Users (Private PII Profile) ----
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt']);
+
+      allow delete: if false;
+
+      // ---- User Diagnostic Sessions (Cloud Garage History) ----
+      match /sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(sessionId)
+          && isValidDiagnosticSession(incoming())
+          && incoming().ownerId == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(sessionId)
+          && isValidDiagnosticSession(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'motorName',
+            'brand',
+            'category',
+            'odometerKm',
+            'oilAgeKm',
+            'symptoms',
+            'milCode',
+            'topComponent',
+            'dateLabel',
+            'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(sessionId);
+      }
+
+      // ---- Immutable Versioned Diagnosis Runs ----
+      match /runs/{runId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(runId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(runId)
+          && isValidDiagnosisRun(incoming())
+          && incoming().ownerId == userId
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(runId);
+      }
+
+      // ---- User Diagnosis Feedback ----
+      match /feedback/{feedbackId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(feedbackId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(feedbackId)
+          && isValidDiagnosisFeedback(incoming())
+          && incoming().ownerId == userId
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(feedbackId);
+      }
+    }
+
+    function isValidDiagnosisRun(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'sessionId',
+          'version',
+          'motorFamilyId',
+          'motorName',
+          'safetyLevel',
+          'topComponent',
+          'summary',
+          'symptoms',
+          'candidateSummary',
+          'sourcesCount',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'sessionId',
+          'version',
+          'motorFamilyId',
+          'motorName',
+          'safetyLevel',
+          'topComponent',
+          'summary',
+          'symptoms',
+          'candidateSummary',
+          'sourcesCount',
+          'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.sessionId)
+        && data.version is number && data.version >= 1 && data.version <= 1000
+        && data.motorFamilyId is string && data.motorFamilyId in [
+          'skutik_injeksi_110_125',
+          'skutik_injeksi_150_160',
+          'bebek_injeksi_115_125',
+          'sport_injeksi_150_250',
+          'karburator_100_150'
+        ]
+        && data.motorName is string && data.motorName.size() >= 1 && data.motorName.size() <= 100
+        && data.safetyLevel is string && data.safetyLevel in ['NORMAL', 'CAUTION', 'WARNING', 'CRITICAL']
+        && data.topComponent is string && data.topComponent.size() >= 1 && data.topComponent.size() <= 80
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 420
+        && data.symptoms is list && data.symptoms.size() <= 12
+        && (data.symptoms.size() == 0 || (data.symptoms[0] is string && data.symptoms[0].size() <= 80))
+        && data.candidateSummary is string && data.candidateSummary.size() <= 300
+        && data.sourcesCount is number && data.sourcesCount >= 0 && data.sourcesCount <= 50
+        && data.createdAt is timestamp;
+    }
+
+    function isValidDiagnosisFeedback(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'sessionId',
+          'runId',
+          'rating',
+          'actualCause',
+          'note',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'sessionId',
+          'runId',
+          'rating',
+          'actualCause',
+          'note',
+          'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.sessionId)
+        && isValidId(data.runId)
+        && data.rating is string && data.rating in ['helpful', 'partial', 'wrong']
+        && data.actualCause is string && data.actualCause.size() <= 160
+        && data.note is string && data.note.size() <= 400
+        && data.createdAt is timestamp;
+    }
+  }
+}

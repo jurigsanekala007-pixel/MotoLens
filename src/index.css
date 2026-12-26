@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html, body, #root {
+    height: 100%;
+    background-color: #0F172A;
+    color: #F8FAFC;
+    font-family: var(--font-sans);
+  }
+}
+
+/* Custom flow dash animations for SVG paths (compositor-friendly) */
+@keyframes flowDash {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes flowDashSlow {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sparkPulse {
+  0%, 78%, 100% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  84%, 92% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes beltSpin {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pulleyRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gentleGlow {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.anim-flow-fast {
+  animation: flowDash 0.85s linear infinite;
+}
+
+.anim-flow-med {
+  animation: flowDashSlow 1.6s linear infinite;
+}
+
+.anim-flow-slow {
+  animation: flowDashSlow 3.2s linear infinite;
+}
+
+.anim-belt {
+  animation: beltSpin 0.7s linear infinite;
+}
+
+.anim-belt-slip {
+  animation: beltSpin 1.9s steps(4, end) infinite;
+}
+
+.anim-pulley {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulleyRotate 1.8s linear infinite;
+}
+
+.anim-pulley-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulleyRotate 3.6s linear infinite;
+}
+
+.anim-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkPulse 1.4s ease-out infinite;
+}
+
+.anim-fault-glow {
+  animation: gentleGlow 2s ease-in-out infinite;
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0F172A;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-flow-fast,
+  .anim-flow-med,
+  .anim-flow-slow,
+  .anim-belt,
+  .anim-belt-slip,
+  .anim-pulley,
+  .anim-pulley-slow,
+  .anim-spark,
+  .anim-fault-glow {
+    animation: none;
+  }
+}

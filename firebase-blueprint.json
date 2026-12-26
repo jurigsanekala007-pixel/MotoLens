@@ -1,0 +1,279 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna privat MotoLens AI untuk sinkronisasi riwayat diagnosa lintas perangkat.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID pemilik profil."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Nama tampilan pengguna."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Alamat email terverifikasi (PII privat, hanya dapat dibaca pemilik)."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "URL avatar Google opsional."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembuatan profil."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan terakhir."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "DiagnosticSession": {
+      "title": "DiagnosticSession",
+      "description": "Rekaman sesi diagnosa motor tersimpan di cloud milik pengguna.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID pemilik sesi."
+        },
+        "motorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Nama model motor."
+        },
+        "brand": {
+          "type": "string",
+          "enum": ["universal", "honda", "yamaha"],
+          "description": "Tipe sistem profil motor (default universal)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["matic_injeksi", "bebek_injeksi", "sport_injeksi", "karburator"],
+          "description": "Kategori mesin motor."
+        },
+        "odometerKm": {
+          "type": "number",
+          "description": "Jarak tempuh odometer dalam kilometer (0 - 500000)."
+        },
+        "oilAgeKm": {
+          "type": "number",
+          "description": "Usia oli sejak ganti terakhir dalam kilometer (0 - 50000)."
+        },
+        "symptoms": {
+          "type": "array",
+          "description": "Daftar gejala terpilih (maksimal 10 item)."
+        },
+        "milCode": {
+          "type": "string",
+          "maxLength": 16,
+          "description": "Kode MIL/OBD2 opsional."
+        },
+        "topComponent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Komponen prioritas hasil diagnosa."
+        },
+        "dateLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Label tanggal ringkas dalam format Indonesia."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembuatan sesi."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan terakhir."
+        }
+      },
+      "required": [
+        "ownerId",
+        "motorName",
+        "brand",
+        "category",
+        "odometerKm",
+        "oilAgeKm",
+        "symptoms",
+        "milCode",
+        "topComponent",
+        "dateLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DiagnosisRun": {
+      "title": "DiagnosisRun",
+      "description": "Versi immutable hasil proses analisis diagnosa sehingga perubahan antar iterasi dapat dilacak.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "version": {
+          "type": "number",
+          "description": "Nomor urut versi run (1..1000)."
+        },
+        "motorFamilyId": {
+          "type": "string",
+          "enum": [
+            "skutik_injeksi_110_125",
+            "skutik_injeksi_150_160",
+            "bebek_injeksi_115_125",
+            "sport_injeksi_150_250",
+            "karburator_100_150"
+          ]
+        },
+        "motorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "safetyLevel": {
+          "type": "string",
+          "enum": ["NORMAL", "CAUTION", "WARNING", "CRITICAL"]
+        },
+        "topComponent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 420
+        },
+        "symptoms": {
+          "type": "array",
+          "description": "Daftar gejala ringkas (maksimal 12 item)."
+        },
+        "candidateSummary": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "sourcesCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "sessionId",
+        "version",
+        "motorFamilyId",
+        "motorName",
+        "safetyLevel",
+        "topComponent",
+        "summary",
+        "symptoms",
+        "candidateSummary",
+        "sourcesCount",
+        "createdAt"
+      ]
+    },
+    "DiagnosisFeedback": {
+      "title": "DiagnosisFeedback",
+      "description": "Umpan balik pengguna atau mekanik terhadap akurasi run diagnosa.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "runId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "rating": {
+          "type": "string",
+          "enum": ["helpful", "partial", "wrong"]
+        },
+        "actualCause": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "sessionId",
+        "runId",
+        "rating",
+        "actualCause",
+        "note",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil pengguna privat (hanya pemilik terverifikasi yang dapat membaca dan memperbarui)."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/DiagnosticSession" },
+      "description": "Riwayat sesi diagnosa motor milik pengguna (terisolasi per userId)."
+    },
+    "/users/{userId}/runs/{runId}": {
+      "schema": { "$ref": "#/entities/DiagnosisRun" },
+      "description": "Snapshot berversi hasil diagnosa pengguna (immutable per runId)."
+    },
+    "/users/{userId}/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/DiagnosisFeedback" },
+      "description": "Umpan balik hasil perbaikan nyata milik pengguna."
+    }
+  }
+}

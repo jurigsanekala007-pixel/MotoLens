@@ -1,0 +1,6 @@
+{
+  "name": "MotoLens AI",
+  "description": "Asisten diagnosa kerusakan sepeda motor berbasis AI dengan visualisasi mesin interaktif (X-Ray, Cutaway, Exploded, Isolasi), animasi cara kerja normal vs rusak, dekoder kode MIL/OBD2, dan AI Mekanik kontekstual.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

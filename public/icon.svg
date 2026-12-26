@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MotoLens AI">
+  <rect width="512" height="512" rx="96" fill="#0F172A" />
+  <circle cx="256" cy="256" r="176" fill="none" stroke="#334155" stroke-width="18" />
+  <circle cx="256" cy="256" r="132" fill="#1E293B" stroke="#38BDF8" stroke-width="22" />
+  <path d="M196 296 L256 176 L316 296" fill="none" stroke="#F8FAFC" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="256" cy="264" r="24" fill="#38BDF8" />
+  <line x1="256" y1="80" x2="256" y2="114" stroke="#38BDF8" stroke-width="16" stroke-linecap="round" />
+  <line x1="256" y1="398" x2="256" y2="432" stroke="#38BDF8" stroke-width="16" stroke-linecap="round" />
+  <line x1="80" y1="256" x2="114" y2="256" stroke="#38BDF8" stroke-width="16" stroke-linecap="round" />
+  <line x1="398" y1="256" x2="432" y2="256" stroke="#38BDF8" stroke-width="16" stroke-linecap="round" />
+</svg>
