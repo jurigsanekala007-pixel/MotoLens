@@ -65,7 +65,7 @@ export function TopBar({
       {/* Zone 2: Clean single-line navigation links */}
       <nav
         aria-label="Navigasi utama"
-        className="hidden md:flex items-center gap-5 text-sm font-medium min-w-0"
+        className="hidden md:flex items-center gap-5 text-sm font-medium min-w-0 flex-1 justify-center"
       >
         {navItems.map((item) => {
           const isActive = activeSection === item.id;

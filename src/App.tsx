@@ -44,6 +44,7 @@ import {
   mergeSafety,
 } from './lib/safetyEngine.ts';
 import { TopBar } from './components/TopBar.tsx';
+import { BikeProfileBar } from './components/BikeProfileBar.tsx';
 import { Home, Wrench, BookOpen, Columns2, Cpu, Eye, ClipboardList } from 'lucide-react';
 import { DashboardView } from './components/DashboardView.tsx';
 import { MotorcycleCanvas } from './components/MotorcycleCanvas.tsx';
@@ -216,6 +217,7 @@ export default function App() {
       const cred = await signInWithPopup(auth, googleProvider);
       await ensureUserProfile(cred.user);
       setCloudSyncNote('Berhasil terhubung ke Garasi Cloud.');
+      setToastMessage('Berhasil terhubung ke Garasi Cloud.');
     } catch (err) {
       setCloudSyncNote(
         err instanceof Error && err.message.includes('popup-closed')
@@ -241,6 +243,7 @@ export default function App() {
         await deleteCloudSession(cloudUser.uid, sessionId);
         setCloudSessions((prev) => prev.filter((s) => s.id !== sessionId));
         setCloudSyncNote('Riwayat cloud dihapus.');
+        setToastMessage('Riwayat cloud dihapus.');
       } catch {
         setCloudSyncNote('Gagal menghapus riwayat cloud.');
       } finally {
@@ -667,9 +670,13 @@ export default function App() {
       try {
         await saveCloudDiagnosisRun(cloudUser, newRun);
         setCloudSyncNote(`Run v${nextVersion} tersimpan ke cloud.`);
+        setToastMessage(`Run v${nextVersion} tersimpan ke cloud.`);
       } catch {
         setCloudSyncNote(`Run v${nextVersion} tersimpan lokal (gagal sinkron cloud).`);
+        setToastMessage(`Run v${nextVersion} tersimpan lokal.`);
       }
+    } else {
+      setToastMessage(`Run v${nextVersion} tersimpan lokal.`);
     }
   }, [
     diagnosisRuns,
@@ -939,7 +946,15 @@ export default function App() {
         )}
 
         {activeSection === 'workspace' && (
-          <div className="flex flex-col lg:flex-row h-full overflow-hidden">
+          <div className="flex flex-col h-full overflow-hidden">
+            <BikeProfileBar
+              motorBrand={motorBrand}
+              motorCategory={motorCategory}
+              selectedModelName={selectedModelName || activeProfile.name}
+              odometerKm={odometerKm}
+              oilAgeKm={oilAgeKm}
+            />
+            <div className="flex flex-col lg:flex-row flex-1 min-h-0 overflow-hidden">
             {/* Mobile Workspace Pane Switcher (prevents 52%/48% squishing on phones) */}
             <div className="flex lg:hidden items-center gap-1 p-1.5 bg-[#0F172A] border-b border-[#334155] shrink-0">
               <button
@@ -1209,6 +1224,7 @@ export default function App() {
                               ...prev.filter((item) => item.id !== saved.id),
                             ]);
                             setCloudSyncNote('Sesi diagnosa tersimpan ke cloud.');
+                            setToastMessage('Sesi diagnosa tersimpan ke cloud.');
                           } catch {
                             setCloudSyncNote('Gagal menyimpan sesi ke cloud.');
                           } finally {
@@ -1242,6 +1258,7 @@ export default function App() {
                   />
                 )}
               </div>
+            </div>
             </div>
           </div>
         )}
@@ -1305,7 +1322,7 @@ export default function App() {
       {/* Mobile Thumb-Friendly Bottom Navigation Bar */}
       <nav
         aria-label="Navigasi seluler"
-        className="grid grid-cols-5 md:hidden bg-[#0F172A] border-t border-[#334155] shrink-0 z-30"
+        className="grid grid-cols-5 md:hidden bg-[#0F172A] border-t border-[#334155] shrink-0 z-30 px-1 py-1"
       >
         {(
           [
@@ -1322,8 +1339,10 @@ export default function App() {
               key={id}
               type="button"
               onClick={() => setActiveSection(id)}
-              className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium cursor-pointer transition-colors ${
-                active ? 'text-[#38BDF8]' : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+              className={`flex flex-col items-center justify-center gap-0.5 py-2 mx-0.5 rounded-md text-[10px] font-medium cursor-pointer transition-colors ${
+                active
+                  ? 'text-[#38BDF8] bg-[#1E293B]'
+                  : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#1E293B]/50'
               }`}
             >
               <Icon className="w-4 h-4" />
