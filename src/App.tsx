@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import {
   MIL_CODES,
@@ -46,16 +46,35 @@ import {
 import { TopBar } from './components/TopBar.tsx';
 import { BikeProfileBar } from './components/BikeProfileBar.tsx';
 import { Home, Wrench, BookOpen, Columns2, Cpu, Eye, ClipboardList } from 'lucide-react';
-import { DashboardView } from './components/DashboardView.tsx';
-import { MotorcycleCanvas } from './components/MotorcycleCanvas.tsx';
-import { DiagnosticPanel } from './components/DiagnosticPanel.tsx';
-import { MechanicChat } from './components/MechanicChat.tsx';
-import { ComparisonSplitView } from './components/ComparisonSplitView.tsx';
-import { KnowledgeHubView } from './components/KnowledgeHubView.tsx';
-import { MilReferenceView } from './components/MilReferenceView.tsx';
+const MotorcycleCanvas = lazy(() =>
+  import('./components/MotorcycleCanvas.tsx').then((m) => ({ default: m.MotorcycleCanvas }))
+);
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
-import { WorkshopReportModal } from './components/WorkshopReportModal.tsx';
-import { RepairChecklistModal } from './components/RepairChecklistModal.tsx';
+
+const DashboardView = lazy(() =>
+  import('./components/DashboardView.tsx').then((m) => ({ default: m.DashboardView }))
+);
+const DiagnosticPanel = lazy(() =>
+  import('./components/DiagnosticPanel.tsx').then((m) => ({ default: m.DiagnosticPanel }))
+);
+const MechanicChat = lazy(() =>
+  import('./components/MechanicChat.tsx').then((m) => ({ default: m.MechanicChat }))
+);
+const ComparisonSplitView = lazy(() =>
+  import('./components/ComparisonSplitView.tsx').then((m) => ({ default: m.ComparisonSplitView }))
+);
+const KnowledgeHubView = lazy(() =>
+  import('./components/KnowledgeHubView.tsx').then((m) => ({ default: m.KnowledgeHubView }))
+);
+const MilReferenceView = lazy(() =>
+  import('./components/MilReferenceView.tsx').then((m) => ({ default: m.MilReferenceView }))
+);
+const WorkshopReportModal = lazy(() =>
+  import('./components/WorkshopReportModal.tsx').then((m) => ({ default: m.WorkshopReportModal }))
+);
+const RepairChecklistModal = lazy(() =>
+  import('./components/RepairChecklistModal.tsx').then((m) => ({ default: m.RepairChecklistModal }))
+);
 import { OfflineIndicator } from './components/OfflineIndicator.tsx';
 import { PWAInstallBanner } from './components/PWAInstallBanner.tsx';
 import { CloudGarageBar } from './components/CloudGarageBar.tsx';
@@ -923,6 +942,7 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-1 min-h-0 overflow-hidden">
+        <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-[var(--color-text-muted)]">Memuat...</div>}>
         {activeSection === 'home' && (
           <DashboardView
             motorCategory={motorCategory}
@@ -1279,45 +1299,48 @@ export default function App() {
         {activeSection === 'mil' && (
           <MilReferenceView onSelectMilForVisual={handleSelectMilForVisual} />
         )}
+        </Suspense>
       </main>
 
-      <RepairChecklistModal
-        open={checklistOpen}
-        onClose={() => setChecklistOpen(false)}
-        motorCategory={motorCategory}
-        motorModel={selectedModelName || activeProfile.name}
-        symptoms={symptomLabels}
-        sensoryFindings={sensoryLabels}
-        occurrenceConditions={occurrenceConditions}
-        safetyAssessment={safetyAssessment}
-        candidates={candidates}
-        initialComponentId={checklistCompId}
-        onAskAiFollowup={(prompt) => {
-          setActiveSection('workspace');
-          sendMechanicMessage(prompt);
-        }}
-        onOpenReport={() => {
-          setChecklistOpen(false);
-          setReportOpen(true);
-        }}
-      />
+      <Suspense fallback={null}>
+        <RepairChecklistModal
+          open={checklistOpen}
+          onClose={() => setChecklistOpen(false)}
+          motorCategory={motorCategory}
+          motorModel={selectedModelName || activeProfile.name}
+          symptoms={symptomLabels}
+          sensoryFindings={sensoryLabels}
+          occurrenceConditions={occurrenceConditions}
+          safetyAssessment={safetyAssessment}
+          candidates={candidates}
+          initialComponentId={checklistCompId}
+          onAskAiFollowup={(prompt) => {
+            setActiveSection('workspace');
+            sendMechanicMessage(prompt);
+          }}
+          onOpenReport={() => {
+            setChecklistOpen(false);
+            setReportOpen(true);
+          }}
+        />
 
-      <WorkshopReportModal
-        open={reportOpen}
-        onClose={() => setReportOpen(false)}
-        audienceMode={audienceMode}
-        safetyAssessment={safetyAssessment}
-        mechanicMeasurements={mechanicMeasurements}
-        motorModel={selectedModelName || activeProfile.name}
-        odometerKm={odometerKm}
-        oilAgeKm={oilAgeKm}
-        symptoms={symptomLabels}
-        sensoryFindings={sensoryLabels}
-        milCode={milInput.trim()}
-        milTitle={activeMatchedMils.map((m) => `${m.systemTag}: ${m.title}`).join(' / ') || undefined}
-        candidates={candidates}
-        troubleshootingNotes={troubleshootingNotes}
-      />
+        <WorkshopReportModal
+          open={reportOpen}
+          onClose={() => setReportOpen(false)}
+          audienceMode={audienceMode}
+          safetyAssessment={safetyAssessment}
+          mechanicMeasurements={mechanicMeasurements}
+          motorModel={selectedModelName || activeProfile.name}
+          odometerKm={odometerKm}
+          oilAgeKm={oilAgeKm}
+          symptoms={symptomLabels}
+          sensoryFindings={sensoryLabels}
+          milCode={milInput.trim()}
+          milTitle={activeMatchedMils.map((m) => `${m.systemTag}: ${m.title}`).join(' / ') || undefined}
+          candidates={candidates}
+          troubleshootingNotes={troubleshootingNotes}
+        />
+      </Suspense>
 
       {/* Mobile Thumb-Friendly Bottom Navigation Bar */}
       <nav
